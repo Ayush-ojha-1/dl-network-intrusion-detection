@@ -11,7 +11,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import RobustScaler
+from sklearn.preprocessing import OneHotEncoder, RobustScaler
 
 METADATA_COLS = {
     "Flow ID",
@@ -20,6 +20,8 @@ METADATA_COLS = {
     "Timestamp",
     "Destination Port",
 }
+
+CATEGORICAL_COLS = ["Protocol"]
 
 NON_NEGATIVE_COLS = [
     "Flow Duration",
@@ -156,28 +158,50 @@ def apply_signed_log1p(X: np.ndarray) -> np.ndarray:
 
 
 def _fit_and_transform_splits(
-    X_train_raw: np.ndarray,
-    X_val_raw: np.ndarray,
-    X_test_raw: np.ndarray,
+    train_df: pd.DataFrame,
+    val_df: pd.DataFrame,
+    test_df: pd.DataFrame,
+    feature_cols: list[str],
     clip_range: tuple[float, float] = (-10.0, 10.0),
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, RobustScaler]:
-    """Fit RobustScaler strictly on X_train_raw (Benign) after signed log1p."""
-    X_train_log = apply_signed_log1p(X_train_raw)
-    X_val_log = apply_signed_log1p(X_val_raw)
-    X_test_log = apply_signed_log1p(X_test_raw)
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str], dict[str, Any]]:
+    """Fit OneHotEncoder (categorical) and RobustScaler (continuous) strictly on train_df (Benign)."""
+    cat_cols = [c for c in CATEGORICAL_COLS if c in feature_cols]
+    num_cols = [c for c in feature_cols if c not in cat_cols]
+
+    X_train_num = apply_signed_log1p(train_df[num_cols].to_numpy(dtype=np.float32))
+    X_val_num = apply_signed_log1p(val_df[num_cols].to_numpy(dtype=np.float32))
+    X_test_num = apply_signed_log1p(test_df[num_cols].to_numpy(dtype=np.float32))
 
     scaler = RobustScaler()
-    X_train = scaler.fit_transform(X_train_log).astype(np.float32)
-    X_val = scaler.transform(X_val_log).astype(np.float32)
-    X_test = scaler.transform(X_test_log).astype(np.float32)
+    X_train_scaled = scaler.fit_transform(X_train_num).astype(np.float32)
+    X_val_scaled = scaler.transform(X_val_num).astype(np.float32)
+    X_test_scaled = scaler.transform(X_test_num).astype(np.float32)
 
     if clip_range is not None:
         lo, hi = clip_range
-        X_train = np.clip(X_train, lo, hi)
-        X_val = np.clip(X_val, lo, hi)
-        X_test = np.clip(X_test, lo, hi)
+        X_train_scaled = np.clip(X_train_scaled, lo, hi)
+        X_val_scaled = np.clip(X_val_scaled, lo, hi)
+        X_test_scaled = np.clip(X_test_scaled, lo, hi)
 
-    return X_train, X_val, X_test, scaler
+    transformers: dict[str, Any] = {"scaler": scaler, "num_cols": num_cols, "cat_cols": cat_cols}
+    final_feature_names = list(num_cols)
+
+    if cat_cols:
+        ohe = OneHotEncoder(sparse_output=False, handle_unknown="ignore", dtype=np.float32)
+        X_train_cat = ohe.fit_transform(train_df[cat_cols])
+        X_val_cat = ohe.transform(val_df[cat_cols])
+        X_test_cat = ohe.transform(test_df[cat_cols])
+
+        X_train = np.hstack([X_train_scaled, X_train_cat]).astype(np.float32)
+        X_val = np.hstack([X_val_scaled, X_val_cat]).astype(np.float32)
+        X_test = np.hstack([X_test_scaled, X_test_cat]).astype(np.float32)
+
+        final_feature_names.extend(ohe.get_feature_names_out(cat_cols).tolist())
+        transformers["ohe"] = ohe
+    else:
+        X_train, X_val, X_test = X_train_scaled, X_val_scaled, X_test_scaled
+
+    return X_train, X_val, X_test, final_feature_names, transformers
 
 
 def create_in_domain_splits(
@@ -200,20 +224,18 @@ def create_in_domain_splits(
 
     test_df = pd.concat([benign_test, df_attack], ignore_index=True)
 
-    X_train, X_val, X_test, scaler = _fit_and_transform_splits(
-        benign_train[feature_cols].to_numpy(dtype=np.float32),
-        benign_val[feature_cols].to_numpy(dtype=np.float32),
-        test_df[feature_cols].to_numpy(dtype=np.float32),
+    X_train, X_val, X_test, final_features, transformers = _fit_and_transform_splits(
+        benign_train, benign_val, test_df, feature_cols
     )
 
     return {
-        "feature_cols": feature_cols,
+        "feature_cols": final_features,
         "X_train": X_train,
         "X_val": X_val,
         "X_test": X_test,
         "y_test_binary": (test_df["Label"] != "Benign").to_numpy(dtype=np.int64),
         "y_test_labels": test_df["Label"].to_numpy(),
-        "scaler": scaler,
+        "scaler": transformers,
     }
 
 
@@ -236,20 +258,18 @@ def create_temporal_splits(
         stratify=df_train_days_benign["Day"] if df_train_days_benign["Day"].nunique() > 1 else None,
     )
 
-    X_train, X_val, X_test, scaler = _fit_and_transform_splits(
-        benign_train[feature_cols].to_numpy(dtype=np.float32),
-        benign_val[feature_cols].to_numpy(dtype=np.float32),
-        df_test_days[feature_cols].to_numpy(dtype=np.float32),
+    X_train, X_val, X_test, final_features, transformers = _fit_and_transform_splits(
+        benign_train, benign_val, df_test_days, feature_cols
     )
 
     return {
-        "feature_cols": feature_cols,
+        "feature_cols": final_features,
         "X_train": X_train,
         "X_val": X_val,
         "X_test": X_test,
         "y_test_binary": (df_test_days["Label"] != "Benign").to_numpy(dtype=np.int64),
         "y_test_labels": df_test_days["Label"].to_numpy(),
-        "scaler": scaler,
+        "scaler": transformers,
     }
 
 

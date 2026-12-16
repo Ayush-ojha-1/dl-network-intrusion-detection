@@ -17,6 +17,7 @@ def _make_sample_df() -> pd.DataFrame:
         for i in range(20):
             rows.append(
                 {
+                    "Protocol": 6 if i % 2 == 0 else 17,
                     " Flow Duration ": float(100 + day_idx * 100 + i),
                     "Flow Bytes/s": float(500 + day_idx * 100 + i * 10),
                     "Bwd PSH Flags": 0,  # constant column
@@ -30,6 +31,7 @@ def _make_sample_df() -> pd.DataFrame:
         for i in range(10):
             rows.append(
                 {
+                    "Protocol": 6,
                     " Flow Duration ": float(120 + i),
                     "Flow Bytes/s": float(550 + i * 10),
                     "Bwd PSH Flags": 0,
@@ -40,6 +42,7 @@ def _make_sample_df() -> pd.DataFrame:
             )
     rows.append(
         {
+            "Protocol": 6,
             " Flow Duration ": np.inf,
             "Flow Bytes/s": 100.0,
             "Bwd PSH Flags": 0,
@@ -50,6 +53,7 @@ def _make_sample_df() -> pd.DataFrame:
     )
     rows.append(
         {
+            "Protocol": 6,
             " Flow Duration ": -5.0,
             "Flow Bytes/s": 1e6,
             "Bwd PSH Flags": 0,
@@ -60,6 +64,7 @@ def _make_sample_df() -> pd.DataFrame:
     )
     rows.append(
         {
+            "Protocol": 17,
             " Flow Duration ": 5000.0,
             "Flow Bytes/s": 2e6,
             "Bwd PSH Flags": 0,
@@ -90,7 +95,8 @@ def test_in_domain_and_temporal_splits_have_zero_attack_leakage():
     cleaned, _ = clean_cicids2017(df)
 
     in_dom = create_in_domain_splits(cleaned, random_state=42)
-    assert in_dom["X_train"].shape[1] == 2
+    assert in_dom["X_train"].shape[1] == 4  # 2 numeric + 2 one-hot Protocol cols (6, 17)
+    assert "Protocol_6" in in_dom["feature_cols"]
     assert in_dom["y_test_binary"].sum() == 2  # only 2 attacks, all in test
 
     temp = create_temporal_splits(cleaned, random_state=42)
