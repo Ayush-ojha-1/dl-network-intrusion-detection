@@ -1,5 +1,6 @@
 # Data & large artifacts (never commit raw or processed datasets)
 /data/
+/artifacts/
 *.parquet
 *.csv
 *.zip
