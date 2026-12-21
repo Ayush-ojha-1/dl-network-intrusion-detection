@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.inference.cicids_pcap import load_cicids_inference_bundle, score_cicids_pcap
 from src.inference.pcap_predict import load_iomt_inference_bundle, score_pcap
 
 st.set_page_config(
@@ -41,21 +42,37 @@ st.markdown(
 
 
 @st.cache_resource(show_spinner="Loading trained Stage-1 models & scaler...")
-def _get_bundle():
-    return load_iomt_inference_bundle(Path("."), seed=42)
+def _get_bundles():
+    cicids = load_cicids_inference_bundle(Path("."), seed=42)
+    iomt = load_iomt_inference_bundle(Path("."), seed=42)
+    return cicids, iomt
 
 
 try:
-    bundle = _get_bundle()
+    cicids_bundle, iomt_bundle = _get_bundles()
 except Exception as exc:
     st.error(f"Could not load local model artifacts: {exc}")
     st.stop()
+
+dataset_options = []
+if cicids_bundle is not None:
+    dataset_options.append("CIC-IDS2017 (Enterprise IT — Primary)")
+dataset_options.append("CICIoMT2024 (Healthcare IoT)")
+
+with st.sidebar:
+    st.header("⚙️ Detection Settings")
+    dataset_choice = st.selectbox("Model Dataset", options=dataset_options, index=0)
+    use_cicids = dataset_choice.startswith("CIC-IDS2017")
+    if cicids_bundle is None:
+        st.caption("ℹ️ Run `02_stage2_stacking.ipynb` once to auto-save `in_domain` weights locally and unlock CIC-IDS2017 Primary mode.")
+
+bundle = cicids_bundle if use_cicids else iomt_bundle
 
 available_models = []
 if bundle.get("final_bundle") is not None:
     available_models.append("final_stacked_nids")
 available_models.extend(list(bundle["models"].keys()))
-if bundle["val_stats"] and bundle["s2_thresholds"]:
+if not use_cicids and bundle.get("val_stats") and bundle.get("s2_thresholds"):
     available_models.append("mean_zscore")
 
 
@@ -68,7 +85,6 @@ def _fmt_model(m: str) -> str:
 
 
 with st.sidebar:
-    st.header("⚙️ Detection Settings")
     model_name = st.selectbox(
         "Model",
         options=available_models,
@@ -133,14 +149,23 @@ if target_path is None:
     st.stop()
 
 with st.spinner(f"Parsing packets from `{source_label}` and scoring with `{model_name}`..."):
-    df_res, summary = score_pcap(
-        pcap_path=target_path,
-        bundle=bundle,
-        model_name=model_name,
-        percentile=percentile,
-        window_size=window_size,
-        max_packets=max_packets,
-    )
+    if use_cicids:
+        df_res, summary = score_cicids_pcap(
+            pcap_path=target_path,
+            bundle=bundle,
+            model_name=model_name,
+            percentile=percentile,
+            max_packets=max_packets,
+        )
+    else:
+        df_res, summary = score_pcap(
+            pcap_path=target_path,
+            bundle=bundle,
+            model_name=model_name,
+            percentile=percentile,
+            window_size=window_size,
+            max_packets=max_packets,
+        )
 
 if tmp_file_path is not None and tmp_file_path.exists():
     tmp_file_path.unlink(missing_ok=True)
