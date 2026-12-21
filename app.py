@@ -11,7 +11,6 @@ import pandas as pd
 import streamlit as st
 
 from src.inference.cicids_pcap import load_cicids_inference_bundle, score_cicids_pcap
-from src.inference.pcap_predict import load_iomt_inference_bundle, score_pcap
 
 st.set_page_config(
     page_title="Zero-Day NIDS — Live PCAP Analyzer",
@@ -41,50 +40,36 @@ st.markdown(
 )
 
 
-@st.cache_resource(show_spinner="Loading trained Stage-1 models & scaler...")
-def _get_bundles():
-    cicids = load_cicids_inference_bundle(Path("."), seed=42)
-    iomt = load_iomt_inference_bundle(Path("."), seed=42)
-    return cicids, iomt
+@st.cache_resource(show_spinner="Loading trained CIC-IDS2017 ZeroDayStackedNIDS & scaler...")
+def _get_bundle():
+    return load_cicids_inference_bundle(Path("."), seed=42)
 
 
 try:
-    cicids_bundle, iomt_bundle = _get_bundles()
+    bundle = _get_bundle()
 except Exception as exc:
-    st.error(f"Could not load local model artifacts: {exc}")
+    st.error(f"Could not load local CIC-IDS2017 model artifacts: {exc}")
     st.stop()
 
-dataset_options = []
-if cicids_bundle is not None:
-    dataset_options.append("CIC-IDS2017 (Enterprise IT — Primary)")
-dataset_options.append("CICIoMT2024 (Healthcare IoT)")
+if bundle is None:
+    st.error("CIC-IDS2017 model artifacts not found in `artifacts/stage1/in_domain/`.")
+    st.stop()
 
-with st.sidebar:
-    st.header("⚙️ Detection Settings")
-    dataset_choice = st.selectbox("Model Dataset", options=dataset_options, index=0)
-    use_cicids = dataset_choice.startswith("CIC-IDS2017")
-    if cicids_bundle is None:
-        st.caption("ℹ️ Run `02_stage2_stacking.ipynb` once to auto-save `in_domain` weights locally and unlock CIC-IDS2017 Primary mode.")
-
-bundle = cicids_bundle if use_cicids else iomt_bundle
-
+use_cicids = True
 available_models = []
 if bundle.get("final_bundle") is not None:
     available_models.append("final_stacked_nids")
 available_models.extend(list(bundle["models"].keys()))
-if not use_cicids and bundle.get("val_stats") and bundle.get("s2_thresholds"):
-    available_models.append("mean_zscore")
 
 
 def _fmt_model(m: str) -> str:
     if m == "final_stacked_nids":
         return "ZeroDayStackedNIDS (Final Dual-View Stack)"
-    if m == "mean_zscore":
-        return "mean_zscore (Stage 2 Neural)"
     return f"{m} (Stage 1)"
 
 
 with st.sidebar:
+    st.header("⚙️ Detection Settings")
     model_name = st.selectbox(
         "Model",
         options=available_models,
@@ -93,9 +78,9 @@ with st.sidebar:
     )
     threshold_mode = st.radio(
         "Threshold Calibration Mode",
-        options=["Adaptive Local Baseline (This Capture)", "Lab Baseline (CICIoMT2024)"],
+        options=["Adaptive Local Baseline (This Capture)", "Lab Baseline (CIC-IDS2017)"],
         index=0,
-        help="Adaptive calibrates τ to this capture's own traffic so local bursts stand out despite Wi-Fi vs. IoMT domain shift.",
+        help="Adaptive calibrates τ to this capture's own traffic so local bursts stand out despite lab-to-Wi-Fi domain shift.",
     )
     percentile = st.select_slider(
         "Threshold Percentile",
@@ -103,12 +88,11 @@ with st.sidebar:
         value="p95",
         help="p95 = more sensitive (~5% target FPR); p99 = strictest.",
     )
-    window_size = st.slider("Packets per Window", min_value=5, max_value=50, value=10, step=5)
     max_packets = st.slider("Max Packets to Scan", min_value=2000, max_value=50000, value=25000, step=2000)
     st.divider()
     st.caption(
-        "Model trained strictly on **Benign** CICIoMT2024 traffic (41 behavioral features). "
-        "No packet payloads are inspected."
+        "Model trained strictly on **Benign** CIC-IDS2017 Enterprise IT traffic "
+        "(71 bidirectional 5-tuple flow features). No packet payloads are inspected."
     )
 
 default_live = Path("data/Live/real_traffic.pcapng")
@@ -149,23 +133,13 @@ if target_path is None:
     st.stop()
 
 with st.spinner(f"Parsing packets from `{source_label}` and scoring with `{model_name}`..."):
-    if use_cicids:
-        df_res, summary = score_cicids_pcap(
-            pcap_path=target_path,
-            bundle=bundle,
-            model_name=model_name,
-            percentile=percentile,
-            max_packets=max_packets,
-        )
-    else:
-        df_res, summary = score_pcap(
-            pcap_path=target_path,
-            bundle=bundle,
-            model_name=model_name,
-            percentile=percentile,
-            window_size=window_size,
-            max_packets=max_packets,
-        )
+    df_res, summary = score_cicids_pcap(
+        pcap_path=target_path,
+        bundle=bundle,
+        model_name=model_name,
+        percentile=percentile,
+        max_packets=max_packets,
+    )
 
 if tmp_file_path is not None and tmp_file_path.exists():
     tmp_file_path.unlink(missing_ok=True)
@@ -291,9 +265,9 @@ view_df = view_df.sort_values("Anomaly_Score", ascending=False)
 st.dataframe(view_df.head(300), use_container_width=True, hide_index=True)
 
 st.info(
-    "**Domain-Shift Note (Responsible AI):** This model was trained exclusively on Benign **CICIoMT2024** lab "
-    "traffic. Real home/campus Wi-Fi contains modern web/QUIC/video bursts whose statistical distribution differs "
-    "from the lab baseline—so higher flagging rates on benign Wi-Fi illustrate real-world **out-of-distribution "
-    "domain shift** and why SOC alerts require human-in-the-loop review and local threshold calibration."
+    "**Domain-Shift Note (Responsible AI):** This model was trained exclusively on Benign **CIC-IDS2017** lab "
+    "traffic. Modern laptop/campus Wi-Fi contains newer TLS/QUIC/video bursts whose statistical distribution "
+    "differs from the 2017 baseline—so Adaptive Local Baseline calibration shows why SOC alerts require "
+    "human-in-the-loop review and local threshold calibration."
 )
 
