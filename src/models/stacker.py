@@ -189,7 +189,7 @@ def run_latent_stackers(
     return results
 
 
-FINAL_STACK_COMPONENTS = ("mean_zscore", "rank_mean", "latent_iforest", "latent_mahalanobis")
+FINAL_STACK_COMPONENTS = ("mean_zscore", "latent_mahalanobis")
 
 
 def run_final_stacked_nids(

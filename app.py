@@ -78,7 +78,7 @@ if not use_cicids and bundle.get("val_stats") and bundle.get("s2_thresholds"):
 
 def _fmt_model(m: str) -> str:
     if m == "final_stacked_nids":
-        return "ZeroDayStackedNIDS (Final 6+4 Stack)"
+        return "ZeroDayStackedNIDS (Final Dual-View Stack)"
     if m == "mean_zscore":
         return "mean_zscore (Stage 2 Neural)"
     return f"{m} (Stage 1)"
