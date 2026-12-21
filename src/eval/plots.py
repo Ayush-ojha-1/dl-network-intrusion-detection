@@ -107,6 +107,7 @@ def plot_roc_and_pr_curves(
         ("stage2", "mean_zscore", "#E76F51", "-"),
         ("stage2", "rank_mean", "#D62828", "-"),
         ("stage2", "latent_iforest", "#9B5DE5", ":"),
+        ("stage2", "final_stacked_nids", "#000000", "-"),
     ]
 
     fig, (ax_roc, ax_pr) = plt.subplots(1, 2, figsize=(14, 6))
@@ -155,7 +156,11 @@ def plot_error_histograms(
     seed: int,
 ) -> Path:
     y_bin = np.load(data_dir / "y_test_binary.npy")
-    pairs = [("stage1", "res_ae", "Best Stage 1: res_ae"), ("stage2", "mean_zscore", "Stage 2: mean_zscore"), ("stage2", "rank_mean", "Stage 2: rank_mean")]
+    pairs = [
+        ("stage1", "res_ae", "Best Stage 1: res_ae"),
+        ("stage2", "rank_mean", "Stage 2: rank_mean"),
+        ("stage2", "final_stacked_nids", "Final: ZeroDayStackedNIDS"),
+    ]
     available = [(st, nm, title) for st, nm, title in pairs if (art_root / st / dataset / f"{nm}_test_scores_seed{seed}.npy").exists()]
 
     fig, axes = plt.subplots(1, len(available), figsize=(5.5 * len(available), 4.6))
@@ -234,7 +239,7 @@ def plot_per_attack_heatmap(s1: dict, s2: dict, dataset: str, out_dir: Path) -> 
 
 def plot_recall_delta(s1: dict, s2: dict, dataset: str, out_dir: Path) -> Path:
     s1_name = "res_ae" if "res_ae" in s1["models"] else max(s1["models"], key=lambda k: s1["models"][k]["metrics"]["roc_auc"])
-    s2_name = "rank_mean" if "rank_mean" in s2["models"] else max(s2["models"], key=lambda k: s2["models"][k]["metrics"]["roc_auc"])
+    s2_name = "final_stacked_nids" if "final_stacked_nids" in s2["models"] else ("rank_mean" if "rank_mean" in s2["models"] else max(s2["models"], key=lambda k: s2["models"][k]["metrics"]["roc_auc"]))
 
     rec1 = s1["models"][s1_name]["metrics"]["per_attack_recall_p95"]
     rec2 = s2["models"][s2_name]["metrics"]["per_attack_recall_p95"]

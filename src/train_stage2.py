@@ -10,7 +10,11 @@ from typing import Any
 import numpy as np
 
 from src.eval.metrics import evaluate_zero_day_scores
-from src.models.stacker import run_latent_stackers, run_score_fusion_stackers
+from src.models.stacker import (
+    run_final_stacked_nids,
+    run_latent_stackers,
+    run_score_fusion_stackers,
+)
 
 DEFAULT_BASE_MODELS = ("pca", "iforest", "mlp_ae", "dae", "vae", "res_ae")
 NEURAL_MODELS = ("mlp_ae", "dae", "vae", "res_ae")
@@ -79,6 +83,9 @@ def run_stage2(
             val_scores, test_scores, val_latents, test_latents, seed=seed
         )
         stacker_outputs.update(latent_outputs)
+
+    # Final unified ZeroDayStackedNIDS layer (fuses complementary Stage-2 models)
+    stacker_outputs["final_stacked_nids"] = run_final_stacked_nids(stacker_outputs)
 
     out_art = artifacts_dir.parent / "stage2" / dataset_name
     if save_scores:

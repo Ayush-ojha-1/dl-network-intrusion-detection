@@ -17,6 +17,11 @@ from scapy.all import ARP, ICMP, IP, LLC, TCP, UDP, IPv6, PcapReader
 
 from src.data.preprocess import apply_signed_log1p
 from src.models.autoencoders import build_neural_model
+from src.models.stacker import (
+    _apply_zscore,
+    _build_fused_representation,
+    _compute_ecdf_scores,
+)
 
 NEURAL_MODELS = ("res_ae", "dae", "mlp_ae", "vae")
 DEFAULT_MODEL_ROOT = Path(".")
@@ -322,6 +327,11 @@ def load_iomt_inference_bundle(
         if "mean_zscore" in s2_metrics.get("models", {}):
             s2_thresholds = s2_metrics["models"]["mean_zscore"]["metrics"]["thresholds"]
 
+    final_bundle = None
+    final_path = root / "artifacts" / "final" / "iomt" / f"final_stack_bundle_seed{seed}.joblib"
+    if final_path.exists():
+        final_bundle = joblib.load(final_path)
+
     return {
         "features": features,
         "scaler": scaler,
@@ -332,6 +342,7 @@ def load_iomt_inference_bundle(
             for k, v in s1_metrics.get("models", {}).items()
         },
         "s2_thresholds": s2_thresholds,
+        "final_bundle": final_bundle,
     }
 
 
@@ -357,7 +368,41 @@ def score_pcap(
     X_scaled = np.clip(bundle["scaler"].transform(X_log), -10.0, 10.0).astype(np.float32)
 
     t0 = time.perf_counter()
-    if model_name == "mean_zscore":
+    extra_cols: dict[str, np.ndarray] = {}
+    if model_name == "final_stacked_nids" and bundle.get("final_bundle") is not None:
+        fb = bundle["final_bundle"]
+        s1_scores: dict[str, np.ndarray] = {}
+        s1_latents: dict[str, np.ndarray] = {}
+        s1_scores["pca"], _ = fb["pca_model"].predict_scores(X_scaled)
+        s1_scores["iforest"], _ = fb["iforest_model"].predict_scores(X_scaled)
+        for nm in sorted(bundle["models"].keys()):
+            sc, lat, _ = bundle["models"][nm].predict_scores_and_latents(X_scaled, device="cpu")
+            s1_scores[nm] = sc
+            s1_latents[nm] = lat
+
+        Z_x = _apply_zscore(s1_scores, fb["z_params"])
+        F_x = _build_fused_representation(s1_scores, s1_latents, fb["z_params"], fb["latent_stats"])
+        diff = F_x - fb["mahal_mu"]
+        mahal = np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", diff, fb["mahal_prec"], diff), 0.0)).astype(np.float32)
+
+        s2_scores = {
+            "mean_zscore": Z_x.mean(axis=1).astype(np.float32),
+            "rank_mean": np.column_stack(
+                [_compute_ecdf_scores(fb["s1_ecdf_refs"][nm], s1_scores[nm]) for nm in sorted(s1_scores)]
+            ).mean(axis=1).astype(np.float32),
+            "latent_iforest": -fb["latent_iso"].decision_function(F_x).astype(np.float32),
+            "latent_mahalanobis": mahal,
+        }
+        scores = np.column_stack(
+            [_compute_ecdf_scores(fb["s2_ecdf_refs"][nm], s2_scores[nm]) for nm in fb["final_components"]]
+        ).mean(axis=1).astype(np.float32)
+        threshold = float(fb["final_thresholds"].get(percentile, 0.95))
+
+        for nm in sorted(s1_scores):
+            extra_cols[f"S1_{nm}"] = np.round(s1_scores[nm], 3)
+        for nm in fb["final_components"]:
+            extra_cols[f"S2_{nm}"] = np.round(s2_scores[nm], 3)
+    elif model_name == "mean_zscore":
         z_cols = []
         for nm, mdl in sorted(bundle["models"].items()):
             sc, _, _ = mdl.predict_scores_and_latents(X_scaled, device="cpu")
@@ -377,6 +422,8 @@ def score_pcap(
     result_df["Anomaly_Score"] = np.round(scores, 4)
     result_df["Threshold"] = round(threshold, 4)
     result_df["Verdict"] = np.where(is_anomaly, "ANOMALY", "NORMAL")
+    for k, arr in extra_cols.items():
+        result_df[k] = arr
 
     summary = {
         **parse_info,

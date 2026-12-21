@@ -51,9 +51,21 @@ except Exception as exc:
     st.error(f"Could not load local model artifacts: {exc}")
     st.stop()
 
-available_models = list(bundle["models"].keys())
+available_models = []
+if bundle.get("final_bundle") is not None:
+    available_models.append("final_stacked_nids")
+available_models.extend(list(bundle["models"].keys()))
 if bundle["val_stats"] and bundle["s2_thresholds"]:
     available_models.append("mean_zscore")
+
+
+def _fmt_model(m: str) -> str:
+    if m == "final_stacked_nids":
+        return "ZeroDayStackedNIDS (Final 6+4 Stack)"
+    if m == "mean_zscore":
+        return "mean_zscore (Stage 2 Neural)"
+    return f"{m} (Stage 1)"
+
 
 with st.sidebar:
     st.header("⚙️ Detection Settings")
@@ -61,7 +73,7 @@ with st.sidebar:
         "Model",
         options=available_models,
         index=0,
-        format_func=lambda m: f"{m} (Stage 2 Ensemble)" if m == "mean_zscore" else f"{m} (Stage 1)",
+        format_func=_fmt_model,
     )
     threshold_mode = st.radio(
         "Threshold Calibration Mode",
