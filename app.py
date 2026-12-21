@@ -204,11 +204,15 @@ if not icmp_df.empty:
         zorder=4,
     )
 ax_t.axhline(summary["threshold"], color="#1B365D", linestyle="--", linewidth=1.8, label=f"Threshold τ ({percentile}) = {summary['threshold']}")
+y_min = float(min(df_res["Anomaly_Score"].min(), summary["threshold"]))
+y_max = float(max(df_res["Anomaly_Score"].max(), summary["threshold"]))
+y_span = max(y_max - y_min, 1e-3)
+ax_t.set_ylim(y_min - 0.08 * y_span, y_max + 0.14 * y_span)
 ax_t.set_xlabel("Traffic Window Index")
 ax_t.set_ylabel("Anomaly Score")
-ax_t.legend(loc="upper right", ncol=4, fontsize=8.5)
+ax_t.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=4, fontsize=8.5, frameon=True)
 ax_t.grid(alpha=0.3)
-fig_t.tight_layout()
+fig_t.tight_layout(rect=[0, 0, 1, 0.94])
 st.pyplot(fig_t)
 plt.close(fig_t)
 
