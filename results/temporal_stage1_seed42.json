@@ -1,0 +1,411 @@
+{
+  "dataset": "temporal",
+  "input_dim": 71,
+  "train_rows": 1009026,
+  "val_rows": 178064,
+  "test_rows": 809217,
+  "seed": 42,
+  "device": "cuda",
+  "models": {
+    "pca": {
+      "train_info": {
+        "train_time_sec": 0.23005910799975027,
+        "n_components": 5,
+        "parameters": 355
+      },
+      "inference_ms_per_1k_flows": 1.1232518990583242,
+      "metrics": {
+        "roc_auc": 0.9418113837767559,
+        "pr_auc": 0.6653491749235383,
+        "recall_at_1pct_fpr": 0.11035587561570823,
+        "recall_at_5pct_fpr": 0.7868489212941476,
+        "ece": 0.11893958634944271,
+        "brier_score": 0.07670287074381234,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.2701868414878845,
+            "fpr": 0.08582051445241559,
+            "attack_recall": 0.8255281242046322,
+            "macro_f1": 0.8344746228565558
+          },
+          "p98": {
+            "threshold": 0.40458163619041443,
+            "fpr": 0.04201701816524109,
+            "attack_recall": 0.7116015151288309,
+            "macro_f1": 0.8452589039320313
+          },
+          "p99": {
+            "threshold": 0.586678683757782,
+            "fpr": 0.02801825256685972,
+            "attack_recall": 0.12128516461305826,
+            "macro_f1": 0.5490160261444023
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.37160751565762007
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.8534535285203181
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.8888888888888888
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.1901840490797546
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04829931972789116
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.024539877300613498
+          }
+        }
+      }
+    },
+    "iforest": {
+      "train_info": {
+        "train_time_sec": 0.7899807009998767,
+        "fit_rows": 200000,
+        "parameters": 100
+      },
+      "inference_ms_per_1k_flows": 6.2949476209719375,
+      "metrics": {
+        "roc_auc": 0.906261853461595,
+        "pr_auc": 0.4697249486385021,
+        "recall_at_1pct_fpr": 8.329747914587104e-05,
+        "recall_at_5pct_fpr": 0.017906068001137844,
+        "ece": 0.13258723573003087,
+        "brier_score": 0.10048466886392254,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.04552567005157471,
+            "fpr": 0.09232406446714257,
+            "attack_recall": 0.583451858727711,
+            "macro_f1": 0.7406662164392587
+          },
+          "p98": {
+            "threshold": 0.076949343085289,
+            "fpr": 0.06629950372318617,
+            "attack_recall": 0.2966777955773809,
+            "macro_f1": 0.6322502334530997
+          },
+          "p99": {
+            "threshold": 0.09994260966777802,
+            "fpr": 0.04755850456832206,
+            "attack_recall": 0.012306678843591394,
+            "macro_f1": 0.4532875742267635
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.3709116214335421
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.5984892277407159
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.8333333333333334
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.3456032719836401
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04829931972789116
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.024539877300613498
+          }
+        }
+      }
+    },
+    "mlp_ae": {
+      "train_info": {
+        "train_time_sec": 115.90708756699996,
+        "epochs_ran": 15,
+        "best_val_loss": 0.0027373885597246363,
+        "parameters": 14871
+      },
+      "inference_ms_per_1k_flows": 0.6150089135550584,
+      "metrics": {
+        "roc_auc": 0.9470734821688759,
+        "pr_auc": 0.6545455021031679,
+        "recall_at_1pct_fpr": 0.09156648151752429,
+        "recall_at_5pct_fpr": 0.4520982737712036,
+        "ece": 0.1388096920983824,
+        "brier_score": 0.08807745745490059,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.017763705924153328,
+            "fpr": 0.09788331204459239,
+            "attack_recall": 0.9559235249202761,
+            "macro_f1": 0.8621232749863283
+          },
+          "p98": {
+            "threshold": 0.03164061903953552,
+            "fpr": 0.0709470110163684,
+            "attack_recall": 0.7373377449732756,
+            "macro_f1": 0.8207409378045865
+          },
+          "p99": {
+            "threshold": 0.04639267921447754,
+            "fpr": 0.0554814684346929,
+            "attack_recall": 0.5088706900423697,
+            "macro_f1": 0.7469992868632145
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.031315240083507306
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.9814395300514006
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.9166666666666666
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.967280163599182
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04897959183673469
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.09523809523809523
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.024539877300613498
+          }
+        }
+      }
+    },
+    "dae": {
+      "train_info": {
+        "train_time_sec": 115.45568432800019,
+        "epochs_ran": 15,
+        "best_val_loss": 0.0025960650313722592,
+        "parameters": 14871
+      },
+      "inference_ms_per_1k_flows": 0.6223446417957724,
+      "metrics": {
+        "roc_auc": 0.9514593731068979,
+        "pr_auc": 0.6439689487526614,
+        "recall_at_1pct_fpr": 0.021873549623463537,
+        "recall_at_5pct_fpr": 0.6972961238453131,
+        "ece": 0.14709646159928633,
+        "brier_score": 0.08180688269382362,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.01739482954144478,
+            "fpr": 0.09688572608420869,
+            "attack_recall": 0.9668453281032443,
+            "macro_f1": 0.8664454839363516
+          },
+          "p98": {
+            "threshold": 0.029303930699825287,
+            "fpr": 0.0684560063111373,
+            "attack_recall": 0.8966433608312249,
+            "macro_f1": 0.8770054137970824
+          },
+          "p99": {
+            "threshold": 0.0419975109398365,
+            "fpr": 0.04973868872209831,
+            "attack_recall": 0.6933585854805144,
+            "macro_f1": 0.8290547884037636
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.027835768963117607
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.9927429812364272
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.9166666666666666
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.9759713701431493
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04965986394557823
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.02607361963190184
+          }
+        }
+      }
+    },
+    "vae": {
+      "train_info": {
+        "train_time_sec": 130.31967888400004,
+        "epochs_ran": 15,
+        "best_val_loss": 0.04283283750392461,
+        "parameters": 15399
+      },
+      "inference_ms_per_1k_flows": 0.742932320996793,
+      "metrics": {
+        "roc_auc": 0.9522701066172284,
+        "pr_auc": 0.7004018659159684,
+        "recall_at_1pct_fpr": 0.11004895722605662,
+        "recall_at_5pct_fpr": 0.8204751994969532,
+        "ece": 0.14154798829664098,
+        "brier_score": 0.07601043159806709,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.12325320392847061,
+            "fpr": 0.0994980988142936,
+            "attack_recall": 0.9199242435584567,
+            "macro_f1": 0.8495482411278379
+          },
+          "p98": {
+            "threshold": 0.20148731768131256,
+            "fpr": 0.05371275148712833,
+            "attack_recall": 0.8216654439836509,
+            "macro_f1": 0.8700663680657064
+          },
+          "p99": {
+            "threshold": 0.32445675134658813,
+            "fpr": 0.03397120617615237,
+            "attack_recall": 0.42644438788495803,
+            "macro_f1": 0.7313817969996297
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.029923451635351428
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.9529426468979956
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.9166666666666666
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.37576687116564417
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04897959183673469
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.024539877300613498
+          }
+        }
+      }
+    },
+    "res_ae": {
+      "train_info": {
+        "train_time_sec": 132.51023385100007,
+        "epochs_ran": 15,
+        "best_val_loss": 0.0013710472446833112,
+        "parameters": 28759
+      },
+      "inference_ms_per_1k_flows": 1.100759633077295,
+      "metrics": {
+        "roc_auc": 0.9451752733664498,
+        "pr_auc": 0.6375811604965064,
+        "recall_at_1pct_fpr": 0.09200814456604733,
+        "recall_at_5pct_fpr": 0.741612144985253,
+        "ece": 0.12839903329680957,
+        "brier_score": 0.08809814931257023,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.008576690219342709,
+            "fpr": 0.10079614464108366,
+            "attack_recall": 0.924288473343015,
+            "macro_f1": 0.8494889498874626
+          },
+          "p98": {
+            "threshold": 0.014676915481686592,
+            "fpr": 0.07011371591889656,
+            "attack_recall": 0.8250190888266734,
+            "macro_f1": 0.8518624100508683
+          },
+          "p99": {
+            "threshold": 0.020661331713199615,
+            "fpr": 0.049284298677828575,
+            "attack_recall": 0.7345305645801207,
+            "macro_f1": 0.8448631389070618
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.031315240083507306
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.9505679066352117
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.9166666666666666
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.8256646216768916
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04965986394557823
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.14285714285714285
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.02607361963190184
+          }
+        }
+      }
+    }
+  }
+}

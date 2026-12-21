@@ -1,0 +1,579 @@
+{
+  "dataset": "in_domain",
+  "input_dim": 71,
+  "train_rows": 1303904,
+  "val_rows": 279408,
+  "test_rows": 615901,
+  "seed": 42,
+  "device": "cuda",
+  "models": {
+    "pca": {
+      "train_info": {
+        "train_time_sec": 0.36565638700039926,
+        "n_components": 5,
+        "parameters": 355
+      },
+      "inference_ms_per_1k_flows": 1.0203129545166192,
+      "metrics": {
+        "roc_auc": 0.9314346645852646,
+        "pr_auc": 0.923252972791861,
+        "recall_at_1pct_fpr": 0.1564643438774176,
+        "recall_at_5pct_fpr": 0.5896306598670994,
+        "ece": 0.27726136800449264,
+        "brier_score": 0.21512501911675008,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.3108193278312683,
+            "fpr": 0.05015586470013493,
+            "attack_recall": 0.5899783650131355,
+            "macro_f1": 0.7502909407185369
+          },
+          "p98": {
+            "threshold": 0.4682522714138031,
+            "fpr": 0.019909881213561482,
+            "attack_recall": 0.2836709342272625,
+            "macro_f1": 0.5629408436407659
+          },
+          "p99": {
+            "threshold": 0.6664472818374634,
+            "fpr": 0.009870834511415166,
+            "attack_recall": 0.1563216956123771,
+            "macro_f1": 0.46360288990903087
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.37160751565762007
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.840142484415767
+          },
+          "DoS GoldenEye": {
+            "count": 10286,
+            "recall_at_p95": 0.5774839587789228
+          },
+          "DoS Hulk": {
+            "count": 172846,
+            "recall_at_p95": 0.44269465304374994
+          },
+          "DoS Slowhttptest": {
+            "count": 5228,
+            "recall_at_p95": 0.8458301453710788
+          },
+          "DoS slowloris": {
+            "count": 5385,
+            "recall_at_p95": 0.5767873723305478
+          },
+          "FTP - Patator": {
+            "count": 5931,
+            "recall_at_p95": 0.0008430281571404484
+          },
+          "Heartbleed": {
+            "count": 11,
+            "recall_at_p95": 1.0
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.5833333333333334
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.16922290388548059
+          },
+          "SSH - Patator": {
+            "count": 3219,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04829931972789116
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.02147239263803681
+          }
+        }
+      }
+    },
+    "iforest": {
+      "train_info": {
+        "train_time_sec": 0.8369527350000681,
+        "fit_rows": 200000,
+        "parameters": 100
+      },
+      "inference_ms_per_1k_flows": 5.80101839906126,
+      "metrics": {
+        "roc_auc": 0.9365372806396423,
+        "pr_auc": 0.8919091679629042,
+        "recall_at_1pct_fpr": 0.01726044006989765,
+        "recall_at_5pct_fpr": 0.5850480843526741,
+        "ece": 0.26217991210310226,
+        "brier_score": 0.17105022195066152,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.052030567079782486,
+            "fpr": 0.05044934128821906,
+            "attack_recall": 0.5951969140425329,
+            "macro_f1": 0.7532009516443317
+          },
+          "p98": {
+            "threshold": 0.08173193037509918,
+            "fpr": 0.020110304249326257,
+            "attack_recall": 0.07154999227321898,
+            "macro_f1": 0.38204317899979157
+          },
+          "p99": {
+            "threshold": 0.1019972711801529,
+            "fpr": 0.00994957213260847,
+            "attack_recall": 0.01721289064821749,
+            "macro_f1": 0.32874778825410383
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.37160751565762007
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.5961926039339447
+          },
+          "DoS GoldenEye": {
+            "count": 10286,
+            "recall_at_p95": 0.17849504180439432
+          },
+          "DoS Hulk": {
+            "count": 172846,
+            "recall_at_p95": 0.6542471332862779
+          },
+          "DoS Slowhttptest": {
+            "count": 5228,
+            "recall_at_p95": 0.9032134659525631
+          },
+          "DoS slowloris": {
+            "count": 5385,
+            "recall_at_p95": 0.6009285051067781
+          },
+          "FTP - Patator": {
+            "count": 5931,
+            "recall_at_p95": 0.0005058168942842691
+          },
+          "Heartbleed": {
+            "count": 11,
+            "recall_at_p95": 1.0
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.8333333333333334
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.21063394683026584
+          },
+          "SSH - Patator": {
+            "count": 3219,
+            "recall_at_p95": 0.0009319664492078285
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04829931972789116
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.024539877300613498
+          }
+        }
+      }
+    },
+    "mlp_ae": {
+      "train_info": {
+        "train_time_sec": 156.31081683699995,
+        "epochs_ran": 15,
+        "best_val_loss": 0.0024477630115655943,
+        "parameters": 14871
+      },
+      "inference_ms_per_1k_flows": 0.782309278601667,
+      "metrics": {
+        "roc_auc": 0.9743800584616683,
+        "pr_auc": 0.9714176935925607,
+        "recall_at_1pct_fpr": 0.6209984189817291,
+        "recall_at_5pct_fpr": 0.8524600882041772,
+        "ece": 0.22789610199671353,
+        "brier_score": 0.16751370413921948,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.0162177924066782,
+            "fpr": 0.050238181304109744,
+            "attack_recall": 0.8530693151694543,
+            "macro_f1": 0.8968068826766334
+          },
+          "p98": {
+            "threshold": 0.027640216052532196,
+            "fpr": 0.02037514897515828,
+            "attack_recall": 0.7682560060863259,
+            "macro_f1": 0.8640625353522728
+          },
+          "p99": {
+            "threshold": 0.04017481580376625,
+            "fpr": 0.010157153133936272,
+            "attack_recall": 0.6242258359782699,
+            "macro_f1": 0.7876134899343479
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.04592901878914405
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.8555158029590514
+          },
+          "DoS GoldenEye": {
+            "count": 10286,
+            "recall_at_p95": 0.8159634454598483
+          },
+          "DoS Hulk": {
+            "count": 172846,
+            "recall_at_p95": 0.8927253161774065
+          },
+          "DoS Slowhttptest": {
+            "count": 5228,
+            "recall_at_p95": 0.9957918898240244
+          },
+          "DoS slowloris": {
+            "count": 5385,
+            "recall_at_p95": 0.9942432683379758
+          },
+          "FTP - Patator": {
+            "count": 5931,
+            "recall_at_p95": 0.37666498061035236
+          },
+          "Heartbleed": {
+            "count": 11,
+            "recall_at_p95": 1.0
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.9166666666666666
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.9258691206543967
+          },
+          "SSH - Patator": {
+            "count": 3219,
+            "recall_at_p95": 0.009940975458216837
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04897959183673469
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.02607361963190184
+          }
+        }
+      }
+    },
+    "dae": {
+      "train_info": {
+        "train_time_sec": 155.4720132289999,
+        "epochs_ran": 15,
+        "best_val_loss": 0.0024219153300065305,
+        "parameters": 14871
+      },
+      "inference_ms_per_1k_flows": 0.8164782521865365,
+      "metrics": {
+        "roc_auc": 0.9804331709634279,
+        "pr_auc": 0.9769309156506356,
+        "recall_at_1pct_fpr": 0.7814896045076851,
+        "recall_at_5pct_fpr": 0.9071419231363599,
+        "ece": 0.19330802776759828,
+        "brier_score": 0.1448488548708629,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.016031228005886078,
+            "fpr": 0.05003060030278194,
+            "attack_recall": 0.9072518811739952,
+            "macro_f1": 0.9263225802976438
+          },
+          "p98": {
+            "threshold": 0.026882221922278404,
+            "fpr": 0.019845459523494233,
+            "attack_recall": 0.7972433222780928,
+            "macro_f1": 0.8802127372985933
+          },
+          "p99": {
+            "threshold": 0.037626780569553375,
+            "fpr": 0.009988940943205122,
+            "attack_recall": 0.7814806889911201,
+            "macro_f1": 0.8760214076460286
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.031315240083507306
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.9695580170918806
+          },
+          "DoS GoldenEye": {
+            "count": 10286,
+            "recall_at_p95": 0.8090608594205716
+          },
+          "DoS Hulk": {
+            "count": 172846,
+            "recall_at_p95": 0.9263101257767029
+          },
+          "DoS Slowhttptest": {
+            "count": 5228,
+            "recall_at_p95": 0.9954093343534812
+          },
+          "DoS slowloris": {
+            "count": 5385,
+            "recall_at_p95": 0.968430826369545
+          },
+          "FTP - Patator": {
+            "count": 5931,
+            "recall_at_p95": 0.04366885853987523
+          },
+          "Heartbleed": {
+            "count": 11,
+            "recall_at_p95": 1.0
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.9166666666666666
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.9458077709611452
+          },
+          "SSH - Patator": {
+            "count": 3219,
+            "recall_at_p95": 0.008698353525939733
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04965986394557823
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.02607361963190184
+          }
+        }
+      }
+    },
+    "vae": {
+      "train_info": {
+        "train_time_sec": 174.87811487499994,
+        "epochs_ran": 15,
+        "best_val_loss": 0.04419230825037288,
+        "parameters": 15399
+      },
+      "inference_ms_per_1k_flows": 0.748255300770913,
+      "metrics": {
+        "roc_auc": 0.9700745774131057,
+        "pr_auc": 0.9678245060107771,
+        "recall_at_1pct_fpr": 0.4062176812524518,
+        "recall_at_5pct_fpr": 0.8647635010639183,
+        "ece": 0.2187488914486149,
+        "brier_score": 0.16672112587281335,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.13291087746620178,
+            "fpr": 0.049715649818008724,
+            "attack_recall": 0.8643385281076519,
+            "macro_f1": 0.9031648962901886
+          },
+          "p98": {
+            "threshold": 0.2166154980659485,
+            "fpr": 0.020332201181780113,
+            "attack_recall": 0.6384460848994924,
+            "macro_f1": 0.7913362882443822
+          },
+          "p99": {
+            "threshold": 0.3468288481235504,
+            "fpr": 0.010157153133936272,
+            "attack_recall": 0.42001592905626284,
+            "macro_f1": 0.6622378086208695
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.029923451635351428
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.9259846579280391
+          },
+          "DoS GoldenEye": {
+            "count": 10286,
+            "recall_at_p95": 0.7386739257242855
+          },
+          "DoS Hulk": {
+            "count": 172846,
+            "recall_at_p95": 0.8880853476505097
+          },
+          "DoS Slowhttptest": {
+            "count": 5228,
+            "recall_at_p95": 0.989097169089518
+          },
+          "DoS slowloris": {
+            "count": 5385,
+            "recall_at_p95": 0.6709377901578458
+          },
+          "FTP - Patator": {
+            "count": 5931,
+            "recall_at_p95": 0.22997808126791436
+          },
+          "Heartbleed": {
+            "count": 11,
+            "recall_at_p95": 1.0
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.8888888888888888
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.3783231083844581
+          },
+          "SSH - Patator": {
+            "count": 3219,
+            "recall_at_p95": 0.04380242311276794
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04965986394557823
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.0
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.024539877300613498
+          }
+        }
+      }
+    },
+    "res_ae": {
+      "train_info": {
+        "train_time_sec": 175.35733278099997,
+        "epochs_ran": 15,
+        "best_val_loss": 0.0010661648533847848,
+        "parameters": 28759
+      },
+      "inference_ms_per_1k_flows": 0.8072036431181058,
+      "metrics": {
+        "roc_auc": 0.9795049237728517,
+        "pr_auc": 0.9809267706848672,
+        "recall_at_1pct_fpr": 0.6207190661293582,
+        "recall_at_5pct_fpr": 0.8849987518276808,
+        "ece": 0.09687630975010547,
+        "brier_score": 0.07587197652519843,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.007161260582506657,
+            "fpr": 0.05062113246173173,
+            "attack_recall": 0.8860359235880794,
+            "macro_f1": 0.914528439517481
+          },
+          "p98": {
+            "threshold": 0.012562930583953857,
+            "fpr": 0.019709458177796707,
+            "attack_recall": 0.7978584929210798,
+            "macro_f1": 0.8806111479399497
+          },
+          "p99": {
+            "threshold": 0.01785065419971943,
+            "fpr": 0.009899466373667277,
+            "attack_recall": 0.6185228772155059,
+            "macro_f1": 0.7844246345352204
+          }
+        },
+        "per_attack_recall_p95": {
+          "Bot": {
+            "count": 1437,
+            "recall_at_p95": 0.055671537926235214
+          },
+          "DDoS": {
+            "count": 128014,
+            "recall_at_p95": 0.9136500695236458
+          },
+          "DoS GoldenEye": {
+            "count": 10286,
+            "recall_at_p95": 0.8061442737701731
+          },
+          "DoS Hulk": {
+            "count": 172846,
+            "recall_at_p95": 0.9200328616224848
+          },
+          "DoS Slowhttptest": {
+            "count": 5228,
+            "recall_at_p95": 0.4627008416220352
+          },
+          "DoS slowloris": {
+            "count": 5385,
+            "recall_at_p95": 0.9812441968430826
+          },
+          "FTP - Patator": {
+            "count": 5931,
+            "recall_at_p95": 0.6772888214466363
+          },
+          "Heartbleed": {
+            "count": 11,
+            "recall_at_p95": 1.0
+          },
+          "Infiltration": {
+            "count": 36,
+            "recall_at_p95": 0.9166666666666666
+          },
+          "PortScan": {
+            "count": 1956,
+            "recall_at_p95": 0.9657464212678937
+          },
+          "SSH - Patator": {
+            "count": 3219,
+            "recall_at_p95": 0.011804908356632494
+          },
+          "Web Attack - Brute Force": {
+            "count": 1470,
+            "recall_at_p95": 0.04965986394557823
+          },
+          "Web Attack - Sql Injection": {
+            "count": 21,
+            "recall_at_p95": 0.23809523809523808
+          },
+          "Web Attack - XSS": {
+            "count": 652,
+            "recall_at_p95": 0.029141104294478526
+          }
+        }
+      }
+    }
+  }
+}

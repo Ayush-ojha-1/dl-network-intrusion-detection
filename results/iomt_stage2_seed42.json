@@ -18,7 +18,7 @@
   "models": {
     "mean_zscore": {
       "meta": {
-        "latency_ms_per_1k_flows": 0.05190100261734831,
+        "latency_ms_per_1k_flows": 0.03768176530318787,
         "models_used": [
           "dae",
           "iforest",
@@ -29,68 +29,290 @@
         ]
       },
       "metrics": {
-        "roc_auc": 0.9934573862495214,
-        "pr_auc": 0.9996914036106503,
-        "recall_at_1pct_fpr": 0.921104206472991,
-        "recall_at_5pct_fpr": 0.9526711823077976,
-        "ece": 0.010436697113290257,
-        "brier_score": 0.011080975644290447,
+        "roc_auc": 0.9940318411826377,
+        "pr_auc": 0.999722599273384,
+        "recall_at_1pct_fpr": 0.9336097788708713,
+        "recall_at_5pct_fpr": 0.9586010326925709,
+        "ece": 0.010995601781127778,
+        "brier_score": 0.011761786420704065,
         "thresholds": {
           "p95": {
-            "threshold": 1.422893762588501,
-            "fpr": 0.13688940888664344,
-            "attack_recall": 0.9929363640937496,
-            "macro_f1": 0.9232405912405844
+            "threshold": 1.4534902572631836,
+            "fpr": 0.13274124498098758,
+            "attack_recall": 0.9917627966241507,
+            "macro_f1": 0.9186113185711424
           },
           "p98": {
-            "threshold": 2.210570812225342,
-            "fpr": 0.10173637886563672,
-            "attack_recall": 0.9827931373799375,
-            "macro_f1": 0.8869178513032645
+            "threshold": 2.215862512588501,
+            "fpr": 0.09179142180976946,
+            "attack_recall": 0.9786055023114482,
+            "macro_f1": 0.8728878769035203
           },
           "p99": {
-            "threshold": 3.028240203857422,
-            "fpr": 0.07575717286675353,
-            "attack_recall": 0.9677181191562951,
-            "macro_f1": 0.8387018691667967
+            "threshold": 3.0224411487579346,
+            "fpr": 0.06246177573324115,
+            "attack_recall": 0.9647660645941831,
+            "macro_f1": 0.8327314290628849
           }
         },
         "per_attack_recall_p95": {
           "ARP Spoofing": {
             "count": 1744,
-            "recall_at_p95": 0.17775229357798164
+            "recall_at_p95": 0.12958715596330275
           },
           "DDoS ICMP": {
             "count": 19672,
-            "recall_at_p95": 0.9960858072387149
+            "recall_at_p95": 0.9959841398942659
           },
           "DDoS Publish Flood": {
             "count": 8416,
-            "recall_at_p95": 0.9014971482889734
+            "recall_at_p95": 0.8454134980988594
           },
           "DDoS SYN": {
             "count": 88920,
-            "recall_at_p95": 0.9970422852001799
+            "recall_at_p95": 0.996693657219973
           },
           "DDoS TCP": {
             "count": 8735,
-            "recall_at_p95": 0.9853463079564968
+            "recall_at_p95": 0.9851173440183171
           },
           "DDoS UDP": {
             "count": 362070,
-            "recall_at_p95": 0.9998204767033999
+            "recall_at_p95": 0.9998011434253045
           },
           "DoS Connect Flood": {
             "count": 45047,
-            "recall_at_p95": 0.9995116211956401
+            "recall_at_p95": 0.9956711878704464
           },
           "DoS ICMP": {
             "count": 8451,
-            "recall_at_p95": 0.9750325405277482
+            "recall_at_p95": 0.9746775529523133
           },
           "DoS Publish Flood": {
             "count": 8505,
-            "recall_at_p95": 0.964021164021164
+            "recall_at_p95": 0.9459141681363904
+          },
+          "DoS SYN": {
+            "count": 97542,
+            "recall_at_p95": 0.9999897480059872
+          },
+          "DoS TCP": {
+            "count": 42583,
+            "recall_at_p95": 1.0
+          },
+          "DoS UDP": {
+            "count": 137553,
+            "recall_at_p95": 0.9998909511242939
+          },
+          "Malformed Data": {
+            "count": 1747,
+            "recall_at_p95": 0.45449341728677733
+          },
+          "OS Scan": {
+            "count": 2941,
+            "recall_at_p95": 0.8418905134308059
+          },
+          "Ping Sweep": {
+            "count": 169,
+            "recall_at_p95": 0.7100591715976331
+          },
+          "Port Scan": {
+            "count": 19591,
+            "recall_at_p95": 0.958756571895258
+          },
+          "Recon VulScan": {
+            "count": 973,
+            "recall_at_p95": 0.5005138746145941
+          }
+        }
+      }
+    },
+    "max_zscore": {
+      "meta": {
+        "latency_ms_per_1k_flows": 0.03768176530318787,
+        "models_used": [
+          "dae",
+          "iforest",
+          "mlp_ae",
+          "pca",
+          "res_ae",
+          "vae"
+        ]
+      },
+      "metrics": {
+        "roc_auc": 0.9924434633085666,
+        "pr_auc": 0.9996350043838357,
+        "recall_at_1pct_fpr": 0.9163221822972671,
+        "recall_at_5pct_fpr": 0.9482202843473245,
+        "ece": 0.017163241279546135,
+        "brier_score": 0.015445384367072067,
+        "thresholds": {
+          "p95": {
+            "threshold": 2.997363567352295,
+            "fpr": 0.13024171031988727,
+            "attack_recall": 0.987413693648578,
+            "macro_f1": 0.8988561484726372
+          },
+          "p98": {
+            "threshold": 4.668162822723389,
+            "fpr": 0.08197941872523733,
+            "attack_recall": 0.9657840144431873,
+            "macro_f1": 0.8309579136476399
+          },
+          "p99": {
+            "threshold": 5.955322265625,
+            "fpr": 0.06054723854601537,
+            "attack_recall": 0.9568283958865466,
+            "macro_f1": 0.8099714032086316
+          }
+        },
+        "per_attack_recall_p95": {
+          "ARP Spoofing": {
+            "count": 1744,
+            "recall_at_p95": 0.1095183486238532
+          },
+          "DDoS ICMP": {
+            "count": 19672,
+            "recall_at_p95": 0.9955774705164702
+          },
+          "DDoS Publish Flood": {
+            "count": 8416,
+            "recall_at_p95": 0.6702709125475285
+          },
+          "DDoS SYN": {
+            "count": 88920,
+            "recall_at_p95": 0.9959739091318038
+          },
+          "DDoS TCP": {
+            "count": 8735,
+            "recall_at_p95": 0.9850028620492273
+          },
+          "DDoS UDP": {
+            "count": 362070,
+            "recall_at_p95": 0.9996934294473444
+          },
+          "DoS Connect Flood": {
+            "count": 45047,
+            "recall_at_p95": 0.9870801607210247
+          },
+          "DoS ICMP": {
+            "count": 8451,
+            "recall_at_p95": 0.9742042361850669
+          },
+          "DoS Publish Flood": {
+            "count": 8505,
+            "recall_at_p95": 0.7776601998824221
+          },
+          "DoS SYN": {
+            "count": 97542,
+            "recall_at_p95": 0.9999692440179615
+          },
+          "DoS TCP": {
+            "count": 42583,
+            "recall_at_p95": 0.9999295493506799
+          },
+          "DoS UDP": {
+            "count": 137553,
+            "recall_at_p95": 0.999796442098682
+          },
+          "Malformed Data": {
+            "count": 1747,
+            "recall_at_p95": 0.3760732684602175
+          },
+          "OS Scan": {
+            "count": 2941,
+            "recall_at_p95": 0.8374702482148929
+          },
+          "Ping Sweep": {
+            "count": 169,
+            "recall_at_p95": 0.6982248520710059
+          },
+          "Port Scan": {
+            "count": 19591,
+            "recall_at_p95": 0.9555408095554081
+          },
+          "Recon VulScan": {
+            "count": 973,
+            "recall_at_p95": 0.45837615621788286
+          }
+        }
+      }
+    },
+    "rank_mean": {
+      "meta": {
+        "latency_ms_per_1k_flows": 0.30185328926574845,
+        "models_used": [
+          "dae",
+          "iforest",
+          "mlp_ae",
+          "pca",
+          "res_ae",
+          "vae"
+        ]
+      },
+      "metrics": {
+        "roc_auc": 0.989959790691149,
+        "pr_auc": 0.9994197917775625,
+        "recall_at_1pct_fpr": 0.9338525306584263,
+        "recall_at_5pct_fpr": 0.9604111698349869,
+        "ece": 0.5073534437926912,
+        "brier_score": 0.2764414909318983,
+        "thresholds": {
+          "p95": {
+            "threshold": 0.9179404973983765,
+            "fpr": 0.12861967186959875,
+            "attack_recall": 0.9919476656771882,
+            "macro_f1": 0.9207256218557727
+          },
+          "p98": {
+            "threshold": 0.9551078677177429,
+            "fpr": 0.0926955088148483,
+            "attack_recall": 0.9793274276641327,
+            "macro_f1": 0.8754441268868798
+          },
+          "p99": {
+            "threshold": 0.9710622429847717,
+            "fpr": 0.06440290371473396,
+            "attack_recall": 0.9674232647172732,
+            "macro_f1": 0.8406470322023616
+          }
+        },
+        "per_attack_recall_p95": {
+          "ARP Spoofing": {
+            "count": 1744,
+            "recall_at_p95": 0.1404816513761468
+          },
+          "DDoS ICMP": {
+            "count": 19672,
+            "recall_at_p95": 0.9960349735664904
+          },
+          "DDoS Publish Flood": {
+            "count": 8416,
+            "recall_at_p95": 0.8536121673003803
+          },
+          "DDoS SYN": {
+            "count": 88920,
+            "recall_at_p95": 0.9965924426450742
+          },
+          "DDoS TCP": {
+            "count": 8735,
+            "recall_at_p95": 0.9851173440183171
+          },
+          "DDoS UDP": {
+            "count": 362070,
+            "recall_at_p95": 0.9997928577346922
+          },
+          "DoS Connect Flood": {
+            "count": 45047,
+            "recall_at_p95": 0.9991342375740893
+          },
+          "DoS ICMP": {
+            "count": 8451,
+            "recall_at_p95": 0.9749142113359366
+          },
+          "DoS Publish Flood": {
+            "count": 8505,
+            "recall_at_p95": 0.9295708406819518
           },
           "DoS SYN": {
             "count": 97542,
@@ -102,34 +324,35 @@
           },
           "DoS UDP": {
             "count": 137553,
-            "recall_at_p95": 0.9999200308244822
+            "recall_at_p95": 0.9998909511242939
           },
           "Malformed Data": {
             "count": 1747,
-            "recall_at_p95": 0.477389811104751
+            "recall_at_p95": 0.48483113909559244
           },
           "OS Scan": {
             "count": 2941,
-            "recall_at_p95": 0.842570554233254
+            "recall_at_p95": 0.8415504930295817
           },
           "Ping Sweep": {
             "count": 169,
-            "recall_at_p95": 0.7041420118343196
+            "recall_at_p95": 0.7100591715976331
           },
           "Port Scan": {
             "count": 19591,
-            "recall_at_p95": 0.960185799601858
+            "recall_at_p95": 0.9595222295952223
           },
           "Recon VulScan": {
             "count": 973,
-            "recall_at_p95": 0.5015416238437821
+            "recall_at_p95": 0.4943473792394656
           }
         }
       }
     },
-    "max_zscore": {
+    "latent_iforest": {
       "meta": {
-        "latency_ms_per_1k_flows": 0.05190100261734831,
+        "latency_ms_per_1k_flows": 6.434106324795537,
+        "fused_dim": 70,
         "models_used": [
           "dae",
           "iforest",
@@ -140,36 +363,148 @@
         ]
       },
       "metrics": {
-        "roc_auc": 0.9886782858480807,
-        "pr_auc": 0.9993215990079395,
-        "recall_at_1pct_fpr": 0.8814111827056171,
-        "recall_at_5pct_fpr": 0.9400053120601316,
-        "ece": 0.015968810901598695,
-        "brier_score": 0.014317721128463745,
+        "roc_auc": 0.9790491625138358,
+        "pr_auc": 0.9988062842296076,
+        "recall_at_1pct_fpr": 0.710388587729141,
+        "recall_at_5pct_fpr": 0.8580790701320644,
+        "ece": 0.11891326764720464,
+        "brier_score": 0.03268396717108905,
         "thresholds": {
           "p95": {
-            "threshold": 2.971053123474121,
-            "fpr": 0.13505464408221873,
-            "attack_recall": 0.9897596585304782,
-            "macro_f1": 0.908282155487576
+            "threshold": 0.015515345148742199,
+            "fpr": 0.13670327332677426,
+            "attack_recall": 0.9706970850362542,
+            "macro_f1": 0.8323934315161087
           },
           "p98": {
-            "threshold": 4.718629837036133,
-            "fpr": 0.09556731459568697,
-            "attack_recall": 0.9688834962248102,
-            "macro_f1": 0.8373643271062752
+            "threshold": 0.04310639575123787,
+            "fpr": 0.10298614619618689,
+            "attack_recall": 0.9443193133167731,
+            "macro_f1": 0.7682000680783925
           },
           "p99": {
-            "threshold": 5.867492198944092,
-            "fpr": 0.07458717791900445,
-            "attack_recall": 0.9583131985973353,
-            "macro_f1": 0.8106680744813363
+            "threshold": 0.06070607900619507,
+            "fpr": 0.08575531151115484,
+            "attack_recall": 0.9281385909467986,
+            "macro_f1": 0.7381494138178876
           }
         },
         "per_attack_recall_p95": {
           "ARP Spoofing": {
             "count": 1744,
-            "recall_at_p95": 0.1301605504587156
+            "recall_at_p95": 0.48509174311926606
+          },
+          "DDoS ICMP": {
+            "count": 19672,
+            "recall_at_p95": 0.9949674664497763
+          },
+          "DDoS Publish Flood": {
+            "count": 8416,
+            "recall_at_p95": 0.41100285171102663
+          },
+          "DDoS SYN": {
+            "count": 88920,
+            "recall_at_p95": 0.9944444444444445
+          },
+          "DDoS TCP": {
+            "count": 8735,
+            "recall_at_p95": 0.9847738981110475
+          },
+          "DDoS UDP": {
+            "count": 362070,
+            "recall_at_p95": 0.999530477531969
+          },
+          "DoS Connect Flood": {
+            "count": 45047,
+            "recall_at_p95": 0.7602504051324173
+          },
+          "DoS ICMP": {
+            "count": 8451,
+            "recall_at_p95": 0.972310969116081
+          },
+          "DoS Publish Flood": {
+            "count": 8505,
+            "recall_at_p95": 0.521222810111699
+          },
+          "DoS SYN": {
+            "count": 97542,
+            "recall_at_p95": 0.9999897480059872
+          },
+          "DoS TCP": {
+            "count": 42583,
+            "recall_at_p95": 0.9999530329004532
+          },
+          "DoS UDP": {
+            "count": 137553,
+            "recall_at_p95": 0.9997673623984936
+          },
+          "Malformed Data": {
+            "count": 1747,
+            "recall_at_p95": 0.3068116771608472
+          },
+          "OS Scan": {
+            "count": 2941,
+            "recall_at_p95": 0.7993879632777967
+          },
+          "Ping Sweep": {
+            "count": 169,
+            "recall_at_p95": 0.7041420118343196
+          },
+          "Port Scan": {
+            "count": 19591,
+            "recall_at_p95": 0.9628400796284008
+          },
+          "Recon VulScan": {
+            "count": 973,
+            "recall_at_p95": 0.41109969167523125
+          }
+        }
+      }
+    },
+    "latent_mahalanobis": {
+      "meta": {
+        "latency_ms_per_1k_flows": 10.012840661865411,
+        "fused_dim": 70,
+        "models_used": [
+          "dae",
+          "iforest",
+          "mlp_ae",
+          "pca",
+          "res_ae",
+          "vae"
+        ]
+      },
+      "metrics": {
+        "roc_auc": 0.9851569548683372,
+        "pr_auc": 0.9992646288952914,
+        "recall_at_1pct_fpr": 0.771144982969816,
+        "recall_at_5pct_fpr": 0.9004538652257801,
+        "ece": 0.02111888813916575,
+        "brier_score": 0.014722829870661492,
+        "thresholds": {
+          "p95": {
+            "threshold": 14.380355834960938,
+            "fpr": 0.1409046188209642,
+            "attack_recall": 0.9910233204120006,
+            "macro_f1": 0.9126104875722025
+          },
+          "p98": {
+            "threshold": 16.92925453186035,
+            "fpr": 0.11303746642912224,
+            "attack_recall": 0.9715816483533198,
+            "macro_f1": 0.8417434642965436
+          },
+          "p99": {
+            "threshold": 19.456464767456055,
+            "fpr": 0.0963384476294307,
+            "attack_recall": 0.9549563042102172,
+            "macro_f1": 0.7961211865047123
+          }
+        },
+        "per_attack_recall_p95": {
+          "ARP Spoofing": {
+            "count": 1744,
+            "recall_at_p95": 0.11869266055045871
           },
           "DDoS ICMP": {
             "count": 19672,
@@ -177,11 +512,118 @@
           },
           "DDoS Publish Flood": {
             "count": 8416,
-            "recall_at_p95": 0.7943203422053232
+            "recall_at_p95": 0.8388783269961977
           },
           "DDoS SYN": {
             "count": 88920,
-            "recall_at_p95": 0.9963337831758884
+            "recall_at_p95": 0.9960751237067027
+          },
+          "DDoS TCP": {
+            "count": 8735,
+            "recall_at_p95": 0.9850028620492273
+          },
+          "DDoS UDP": {
+            "count": 362070,
+            "recall_at_p95": 0.9996851437567321
+          },
+          "DoS Connect Flood": {
+            "count": 45047,
+            "recall_at_p95": 0.9928075121539726
+          },
+          "DoS ICMP": {
+            "count": 8451,
+            "recall_at_p95": 0.9744408945686901
+          },
+          "DoS Publish Flood": {
+            "count": 8505,
+            "recall_at_p95": 0.9299235743680188
+          },
+          "DoS SYN": {
+            "count": 97542,
+            "recall_at_p95": 1.0
+          },
+          "DoS TCP": {
+            "count": 42583,
+            "recall_at_p95": 0.9999765164502267
+          },
+          "DoS UDP": {
+            "count": 137553,
+            "recall_at_p95": 0.9998473315740115
+          },
+          "Malformed Data": {
+            "count": 1747,
+            "recall_at_p95": 0.44991413852318257
+          },
+          "OS Scan": {
+            "count": 2941,
+            "recall_at_p95": 0.8282896973818429
+          },
+          "Ping Sweep": {
+            "count": 169,
+            "recall_at_p95": 0.7396449704142012
+          },
+          "Port Scan": {
+            "count": 19591,
+            "recall_at_p95": 0.954979327242101
+          },
+          "Recon VulScan": {
+            "count": 973,
+            "recall_at_p95": 0.4357656731757451
+          }
+        }
+      }
+    },
+    "final_stacked_nids": {
+      "meta": {
+        "latency_ms_per_1k_flows": 0.027769667341384165,
+        "components_used": [
+          "mean_zscore",
+          "latent_mahalanobis"
+        ]
+      },
+      "metrics": {
+        "roc_auc": 0.9926743280865067,
+        "pr_auc": 0.9996607527335212,
+        "recall_at_1pct_fpr": 0.911612701674001,
+        "recall_at_5pct_fpr": 0.9484601460933542,
+        "ece": 0.011426527182019492,
+        "brier_score": 0.012009157406332027,
+        "thresholds": {
+          "p95": {
+            "threshold": 1.8098224401474,
+            "fpr": 0.13861781051400004,
+            "attack_recall": 0.9925163135238733,
+            "macro_f1": 0.92062373506158
+          },
+          "p98": {
+            "threshold": 2.632791042327881,
+            "fpr": 0.10806498790118861,
+            "attack_recall": 0.9799136263702833,
+            "macro_f1": 0.8735439572798268
+          },
+          "p99": {
+            "threshold": 3.434659481048584,
+            "fpr": 0.0801180631265456,
+            "attack_recall": 0.9624715822333819,
+            "macro_f1": 0.8213164100276027
+          }
+        },
+        "per_attack_recall_p95": {
+          "ARP Spoofing": {
+            "count": 1744,
+            "recall_at_p95": 0.1381880733944954
+          },
+          "DDoS ICMP": {
+            "count": 19672,
+            "recall_at_p95": 0.9959333062220415
+          },
+          "DDoS Publish Flood": {
+            "count": 8416,
+            "recall_at_p95": 0.8842680608365019
+          },
+          "DDoS SYN": {
+            "count": 88920,
+            "recall_at_p95": 0.9964462438146648
           },
           "DDoS TCP": {
             "count": 8735,
@@ -189,23 +631,23 @@
           },
           "DDoS UDP": {
             "count": 362070,
-            "recall_at_p95": 0.9997182865191814
+            "recall_at_p95": 0.9997735244565968
           },
           "DoS Connect Flood": {
             "count": 45047,
-            "recall_at_p95": 0.984793659955158
+            "recall_at_p95": 0.9994672231225165
           },
           "DoS ICMP": {
             "count": 8451,
-            "recall_at_p95": 0.9743225653768784
+            "recall_at_p95": 0.9746775529523133
           },
           "DoS Publish Flood": {
             "count": 8505,
-            "recall_at_p95": 0.8915931804820694
+            "recall_at_p95": 0.9641387419165197
           },
           "DoS SYN": {
             "count": 97542,
-            "recall_at_p95": 0.9999589920239487
+            "recall_at_p95": 1.0
           },
           "DoS TCP": {
             "count": 42583,
@@ -217,465 +659,23 @@
           },
           "Malformed Data": {
             "count": 1747,
-            "recall_at_p95": 0.37492844876931886
+            "recall_at_p95": 0.48654836863194045
           },
           "OS Scan": {
             "count": 2941,
-            "recall_at_p95": 0.8395103706222373
+            "recall_at_p95": 0.837810268616117
           },
           "Ping Sweep": {
             "count": 169,
-            "recall_at_p95": 0.6804733727810651
+            "recall_at_p95": 0.7100591715976331
           },
           "Port Scan": {
             "count": 19591,
-            "recall_at_p95": 0.9558470726353938
+            "recall_at_p95": 0.9582461334286152
           },
           "Recon VulScan": {
             "count": 973,
-            "recall_at_p95": 0.45323741007194246
-          }
-        }
-      }
-    },
-    "rank_mean": {
-      "meta": {
-        "latency_ms_per_1k_flows": 0.26973111157339025,
-        "models_used": [
-          "dae",
-          "iforest",
-          "mlp_ae",
-          "pca",
-          "res_ae",
-          "vae"
-        ]
-      },
-      "metrics": {
-        "roc_auc": 0.9925434401886395,
-        "pr_auc": 0.9995982612753528,
-        "recall_at_1pct_fpr": 0.9409614419318114,
-        "recall_at_5pct_fpr": 0.962052818726533,
-        "ece": 0.5071309110535558,
-        "brier_score": 0.27566641569137573,
-        "thresholds": {
-          "p95": {
-            "threshold": 0.9178810119628906,
-            "fpr": 0.13260829100965246,
-            "attack_recall": 0.9928392493380401,
-            "macro_f1": 0.9240086366947486
-          },
-          "p98": {
-            "threshold": 0.955870509147644,
-            "fpr": 0.09519504347594862,
-            "attack_recall": 0.9822256595905502,
-            "macro_f1": 0.8863749145643707
-          },
-          "p99": {
-            "threshold": 0.9711853861808777,
-            "fpr": 0.06751402664397585,
-            "attack_recall": 0.9703355373312631,
-            "macro_f1": 0.8494653478813499
-          }
-        },
-        "per_attack_recall_p95": {
-          "ARP Spoofing": {
-            "count": 1744,
-            "recall_at_p95": 0.22649082568807338
-          },
-          "DDoS ICMP": {
-            "count": 19672,
-            "recall_at_p95": 0.9961874745831639
-          },
-          "DDoS Publish Flood": {
-            "count": 8416,
-            "recall_at_p95": 0.8892585551330798
-          },
-          "DDoS SYN": {
-            "count": 88920,
-            "recall_at_p95": 0.9968061178587494
-          },
-          "DDoS TCP": {
-            "count": 8735,
-            "recall_at_p95": 0.985231825987407
-          },
-          "DDoS UDP": {
-            "count": 362070,
-            "recall_at_p95": 0.9998260004971414
-          },
-          "DoS Connect Flood": {
-            "count": 45047,
-            "recall_at_p95": 0.9998668057806291
-          },
-          "DoS ICMP": {
-            "count": 8451,
-            "recall_at_p95": 0.9749142113359366
-          },
-          "DoS Publish Flood": {
-            "count": 8505,
-            "recall_at_p95": 0.9519106407995297
-          },
-          "DoS SYN": {
-            "count": 97542,
-            "recall_at_p95": 1.0
-          },
-          "DoS TCP": {
-            "count": 42583,
-            "recall_at_p95": 1.0
-          },
-          "DoS UDP": {
-            "count": 137553,
-            "recall_at_p95": 0.999898221049341
-          },
-          "Malformed Data": {
-            "count": 1747,
-            "recall_at_p95": 0.49456210646823123
-          },
-          "OS Scan": {
-            "count": 2941,
-            "recall_at_p95": 0.84223053383203
-          },
-          "Ping Sweep": {
-            "count": 169,
-            "recall_at_p95": 0.727810650887574
-          },
-          "Port Scan": {
-            "count": 19591,
-            "recall_at_p95": 0.9606962380685008
-          },
-          "Recon VulScan": {
-            "count": 973,
-            "recall_at_p95": 0.5025693730729702
-          }
-        }
-      }
-    },
-    "latent_iforest": {
-      "meta": {
-        "latency_ms_per_1k_flows": 7.928436363147557,
-        "fused_dim": 70,
-        "models_used": [
-          "dae",
-          "iforest",
-          "mlp_ae",
-          "pca",
-          "res_ae",
-          "vae"
-        ]
-      },
-      "metrics": {
-        "roc_auc": 0.9861364314027183,
-        "pr_auc": 0.9992172442699592,
-        "recall_at_1pct_fpr": 0.876900611822961,
-        "recall_at_5pct_fpr": 0.9090128343584986,
-        "ece": 0.11460545125271723,
-        "brier_score": 0.03301249444484711,
-        "thresholds": {
-          "p95": {
-            "threshold": 0.01736457645893097,
-            "fpr": 0.12843353630972956,
-            "attack_recall": 0.9612909944199968,
-            "macro_f1": 0.8055105124192994
-          },
-          "p98": {
-            "threshold": 0.04611267149448395,
-            "fpr": 0.09418459329380169,
-            "attack_recall": 0.936336012374526,
-            "macro_f1": 0.7527071200128416
-          },
-          "p99": {
-            "threshold": 0.06812459230422974,
-            "fpr": 0.07631557954636105,
-            "attack_recall": 0.925094101858168,
-            "macro_f1": 0.7344472769704394
-          }
-        },
-        "per_attack_recall_p95": {
-          "ARP Spoofing": {
-            "count": 1744,
-            "recall_at_p95": 0.26548165137614677
-          },
-          "DDoS ICMP": {
-            "count": 19672,
-            "recall_at_p95": 0.9954249694997966
-          },
-          "DDoS Publish Flood": {
-            "count": 8416,
-            "recall_at_p95": 0.6707461977186312
-          },
-          "DDoS SYN": {
-            "count": 88920,
-            "recall_at_p95": 0.9958052181736392
-          },
-          "DDoS TCP": {
-            "count": 8735,
-            "recall_at_p95": 0.9850028620492273
-          },
-          "DDoS UDP": {
-            "count": 362070,
-            "recall_at_p95": 0.9997403816941476
-          },
-          "DoS Connect Flood": {
-            "count": 45047,
-            "recall_at_p95": 0.48962195040735235
-          },
-          "DoS ICMP": {
-            "count": 8451,
-            "recall_at_p95": 0.973849248609632
-          },
-          "DoS Publish Flood": {
-            "count": 8505,
-            "recall_at_p95": 0.765079365079365
-          },
-          "DoS SYN": {
-            "count": 97542,
-            "recall_at_p95": 0.9999692440179615
-          },
-          "DoS TCP": {
-            "count": 42583,
-            "recall_at_p95": 1.0
-          },
-          "DoS UDP": {
-            "count": 137553,
-            "recall_at_p95": 0.9998182518738232
-          },
-          "Malformed Data": {
-            "count": 1747,
-            "recall_at_p95": 0.4699484831139096
-          },
-          "OS Scan": {
-            "count": 2941,
-            "recall_at_p95": 0.791907514450867
-          },
-          "Ping Sweep": {
-            "count": 169,
-            "recall_at_p95": 0.727810650887574
-          },
-          "Port Scan": {
-            "count": 19591,
-            "recall_at_p95": 0.9516614772089225
-          },
-          "Recon VulScan": {
-            "count": 973,
-            "recall_at_p95": 0.41007194244604317
-          }
-        }
-      }
-    },
-    "latent_mahalanobis": {
-      "meta": {
-        "latency_ms_per_1k_flows": 7.275376064985118,
-        "fused_dim": 70,
-        "models_used": [
-          "dae",
-          "iforest",
-          "mlp_ae",
-          "pca",
-          "res_ae",
-          "vae"
-        ]
-      },
-      "metrics": {
-        "roc_auc": 0.9779164474110654,
-        "pr_auc": 0.9987756536227521,
-        "recall_at_1pct_fpr": 0.666121809985035,
-        "recall_at_5pct_fpr": 0.7722612176318274,
-        "ece": 0.02222715362344523,
-        "brier_score": 0.013502086512744427,
-        "thresholds": {
-          "p95": {
-            "threshold": 14.34426498413086,
-            "fpr": 0.138564628925466,
-            "attack_recall": 0.9926017277066058,
-            "macro_f1": 0.9210664663446848
-          },
-          "p98": {
-            "threshold": 17.33515167236328,
-            "fpr": 0.10724067327891085,
-            "attack_recall": 0.9785996520249597,
-            "macro_f1": 0.8686653622518106
-          },
-          "p99": {
-            "threshold": 20.02977180480957,
-            "fpr": 0.08971733985694152,
-            "attack_recall": 0.955716841453726,
-            "macro_f1": 0.799791234285089
-          }
-        },
-        "per_attack_recall_p95": {
-          "ARP Spoofing": {
-            "count": 1744,
-            "recall_at_p95": 0.10894495412844037
-          },
-          "DDoS ICMP": {
-            "count": 19672,
-            "recall_at_p95": 0.9956791378609191
-          },
-          "DDoS Publish Flood": {
-            "count": 8416,
-            "recall_at_p95": 0.9591254752851711
-          },
-          "DDoS SYN": {
-            "count": 88920,
-            "recall_at_p95": 0.9962775528565002
-          },
-          "DDoS TCP": {
-            "count": 8735,
-            "recall_at_p95": 0.9851173440183171
-          },
-          "DDoS UDP": {
-            "count": 362070,
-            "recall_at_p95": 0.9997680006628552
-          },
-          "DoS Connect Flood": {
-            "count": 45047,
-            "recall_at_p95": 0.9912535795946456
-          },
-          "DoS ICMP": {
-            "count": 8451,
-            "recall_at_p95": 0.9746775529523133
-          },
-          "DoS Publish Flood": {
-            "count": 8505,
-            "recall_at_p95": 0.9750734861845973
-          },
-          "DoS SYN": {
-            "count": 97542,
-            "recall_at_p95": 1.0
-          },
-          "DoS TCP": {
-            "count": 42583,
-            "recall_at_p95": 1.0
-          },
-          "DoS UDP": {
-            "count": 137553,
-            "recall_at_p95": 0.9998618714241057
-          },
-          "Malformed Data": {
-            "count": 1747,
-            "recall_at_p95": 0.41957641671436746
-          },
-          "OS Scan": {
-            "count": 2941,
-            "recall_at_p95": 0.8316899013940836
-          },
-          "Ping Sweep": {
-            "count": 169,
-            "recall_at_p95": 0.7514792899408284
-          },
-          "Port Scan": {
-            "count": 19591,
-            "recall_at_p95": 0.9551324587820939
-          },
-          "Recon VulScan": {
-            "count": 973,
-            "recall_at_p95": 0.45940390544707094
-          }
-        }
-      }
-    },
-    "final_stacked_nids": {
-      "meta": {
-        "latency_ms_per_1k_flows": 0.024796977582553302,
-        "components_used": [
-          "mean_zscore",
-          "latent_mahalanobis"
-        ]
-      },
-      "metrics": {
-        "roc_auc": 0.992353092086481,
-        "pr_auc": 0.9996430554434355,
-        "recall_at_1pct_fpr": 0.9059355836655321,
-        "recall_at_5pct_fpr": 0.9397455593400409,
-        "ece": 0.0106621552690893,
-        "brier_score": 0.011191378347575665,
-        "thresholds": {
-          "p95": {
-            "threshold": 1.8104969263076782,
-            "fpr": 0.13928258037067567,
-            "attack_recall": 0.9932803609392752,
-            "macro_f1": 0.9242754280745256
-          },
-          "p98": {
-            "threshold": 2.672799587249756,
-            "fpr": 0.10678862977637142,
-            "attack_recall": 0.9843376130129092,
-            "macro_f1": 0.8920134534095521
-          },
-          "p99": {
-            "threshold": 3.5444142818450928,
-            "fpr": 0.08245805302204377,
-            "attack_recall": 0.9649439133034344,
-            "macro_f1": 0.8282233612062502
-          }
-        },
-        "per_attack_recall_p95": {
-          "ARP Spoofing": {
-            "count": 1744,
-            "recall_at_p95": 0.1473623853211009
-          },
-          "DDoS ICMP": {
-            "count": 19672,
-            "recall_at_p95": 0.995882472549817
-          },
-          "DDoS Publish Flood": {
-            "count": 8416,
-            "recall_at_p95": 0.9434410646387833
-          },
-          "DDoS SYN": {
-            "count": 88920,
-            "recall_at_p95": 0.9966374269005848
-          },
-          "DDoS TCP": {
-            "count": 8735,
-            "recall_at_p95": 0.9851173440183171
-          },
-          "DDoS UDP": {
-            "count": 362070,
-            "recall_at_p95": 0.9998177148065291
-          },
-          "DoS Connect Flood": {
-            "count": 45047,
-            "recall_at_p95": 0.9996448154150109
-          },
-          "DoS ICMP": {
-            "count": 8451,
-            "recall_at_p95": 0.9749142113359366
-          },
-          "DoS Publish Flood": {
-            "count": 8505,
-            "recall_at_p95": 0.9747207524985303
-          },
-          "DoS SYN": {
-            "count": 97542,
-            "recall_at_p95": 1.0
-          },
-          "DoS TCP": {
-            "count": 42583,
-            "recall_at_p95": 1.0
-          },
-          "DoS UDP": {
-            "count": 137553,
-            "recall_at_p95": 0.9999200308244822
-          },
-          "Malformed Data": {
-            "count": 1747,
-            "recall_at_p95": 0.47910704064109905
-          },
-          "OS Scan": {
-            "count": 2941,
-            "recall_at_p95": 0.8388303298197892
-          },
-          "Ping Sweep": {
-            "count": 169,
-            "recall_at_p95": 0.7218934911242604
-          },
-          "Port Scan": {
-            "count": 19591,
-            "recall_at_p95": 0.9582971772752794
-          },
-          "Recon VulScan": {
-            "count": 973,
-            "recall_at_p95": 0.4840698869475848
+            "recall_at_p95": 0.47584789311408016
           }
         }
       }
