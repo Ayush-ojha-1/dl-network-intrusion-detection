@@ -19,7 +19,8 @@ from src.models.autoencoders import build_neural_model
 from src.models.stacker import _apply_zscore, _build_fused_representation
 
 NEURAL_MODELS = ("res_ae", "dae", "mlp_ae", "vae")
-IDLE_THRESHOLD_SEC = 5.0
+# Match CICFlowMeter: do not trigger spurious Active/Idle on short pauses in interactive TLS flows
+IDLE_THRESHOLD_SEC = 60.0
 
 
 def _stats(vals: list[float]) -> tuple[float, float, float, float]:
@@ -402,8 +403,6 @@ def score_cicids_pcap(
         mahal = np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", diff, fb["mahal_prec"], diff), 0.0)).astype(np.float32)
         s2_scores = {
             "mean_zscore": Z_x.mean(axis=1).astype(np.float32),
-            "rank_mean": Z_x.mean(axis=1).astype(np.float32),
-            "latent_iforest": -fb["latent_iso"].decision_function(F_x).astype(np.float32),
             "latent_mahalanobis": mahal,
         }
         s2_zp = fb["s2_z_params"]
@@ -437,3 +436,4 @@ def score_cicids_pcap(
         "icmp_windows": int((res["ICMP_Packets"] > 0).sum()),
         "icmp_flagged": int(((res["ICMP_Packets"] > 0) & is_anomaly).sum()),
     }
+
