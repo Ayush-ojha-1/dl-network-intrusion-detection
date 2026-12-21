@@ -99,8 +99,12 @@ def build_and_save_final_bundle(
     }
     s2_ecdf_refs = {nm: _subsample_sorted(sc) for nm, sc in s2_val.items()}
 
+    s2_z_params = {
+        nm: (float(np.mean(s2_val[nm])), float(np.std(s2_val[nm])) + 1e-8)
+        for nm in FINAL_STACK_COMPONENTS
+    }
     final_val = np.column_stack(
-        [_compute_ecdf_scores(s2_ecdf_refs[nm], s2_val[nm]) for nm in FINAL_STACK_COMPONENTS]
+        [np.clip((s2_val[nm] - s2_z_params[nm][0]) / s2_z_params[nm][1], -50.0, 50.0) for nm in FINAL_STACK_COMPONENTS]
     ).mean(axis=1).astype(np.float32)
     final_thresholds = {
         f"p{p}": float(np.percentile(final_val, p)) for p in (95, 98, 99)
@@ -117,6 +121,7 @@ def build_and_save_final_bundle(
         "mahal_mu": mu_m.astype(np.float32),
         "mahal_prec": prec,
         "s1_ecdf_refs": s1_ecdf_refs,
+        "s2_z_params": s2_z_params,
         "s2_ecdf_refs": s2_ecdf_refs,
         "final_components": list(FINAL_STACK_COMPONENTS),
         "final_thresholds": final_thresholds,

@@ -195,8 +195,9 @@ FINAL_STACK_COMPONENTS = ("mean_zscore", "rank_mean", "latent_iforest", "latent_
 def run_final_stacked_nids(
     stage2_outputs: dict[str, dict[str, Any]],
     components: tuple[str, ...] = FINAL_STACK_COMPONENTS,
+    clip: float = 50.0,
 ) -> dict[str, Any]:
-    """Final ZeroDayStackedNIDS layer: Benign-ECDF rank fusion of complementary Stage-2 models."""
+    """Final ZeroDayStackedNIDS layer: unbounded Benign-val Z-score fusion of Stage-2 models."""
     used = [c for c in components if c in stage2_outputs]
     if not used:
         raise ValueError("No Stage-2 component outputs available for final fusion.")
@@ -205,9 +206,12 @@ def run_final_stacked_nids(
     val_cols = []
     test_cols = []
     for name in used:
-        ref_sorted = np.sort(stage2_outputs[name]["val_scores"])
-        val_cols.append(_compute_ecdf_scores(ref_sorted, stage2_outputs[name]["val_scores"]))
-        test_cols.append(_compute_ecdf_scores(ref_sorted, stage2_outputs[name]["test_scores"]))
+        vsc = stage2_outputs[name]["val_scores"]
+        tsc = stage2_outputs[name]["test_scores"]
+        mu = float(np.mean(vsc))
+        sigma = float(np.std(vsc)) + 1e-8
+        val_cols.append(np.clip((vsc - mu) / sigma, -clip, clip).astype(np.float32))
+        test_cols.append(np.clip((tsc - mu) / sigma, -clip, clip).astype(np.float32))
 
     val_final = np.column_stack(val_cols).mean(axis=1).astype(np.float32)
     test_final = np.column_stack(test_cols).mean(axis=1).astype(np.float32)

@@ -393,10 +393,16 @@ def score_pcap(
             "latent_iforest": -fb["latent_iso"].decision_function(F_x).astype(np.float32),
             "latent_mahalanobis": mahal,
         }
-        scores = np.column_stack(
-            [_compute_ecdf_scores(fb["s2_ecdf_refs"][nm], s2_scores[nm]) for nm in fb["final_components"]]
-        ).mean(axis=1).astype(np.float32)
-        threshold = float(fb["final_thresholds"].get(percentile, 0.95))
+        if "s2_z_params" in fb:
+            s2_zp = fb["s2_z_params"]
+            scores = np.column_stack(
+                [np.clip((s2_scores[nm] - s2_zp[nm][0]) / s2_zp[nm][1], -50.0, 50.0) for nm in fb["final_components"]]
+            ).mean(axis=1).astype(np.float32)
+        else:
+            scores = np.column_stack(
+                [_compute_ecdf_scores(fb["s2_ecdf_refs"][nm], s2_scores[nm]) for nm in fb["final_components"]]
+            ).mean(axis=1).astype(np.float32)
+        threshold = float(fb["final_thresholds"].get(percentile, 2.0))
 
         for nm in sorted(s1_scores):
             extra_cols[f"S1_{nm}"] = np.round(s1_scores[nm], 3)
