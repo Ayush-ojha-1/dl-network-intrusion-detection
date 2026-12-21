@@ -84,9 +84,9 @@ with st.sidebar:
     )
     percentile = st.select_slider(
         "Threshold Percentile",
-        options=["p95", "p98", "p99"],
+        options=["p95", "p96", "p97", "p98", "p99"],
         value="p95",
-        help="p95 = more sensitive (~5% target FPR); p99 = strictest.",
+        help="p95 = most sensitive (~5% target FPR); p99 = strictest (~1% target FPR).",
     )
     max_packets = st.slider("Max Packets to Scan", min_value=2000, max_value=50000, value=25000, step=2000)
     st.divider()
@@ -161,6 +161,25 @@ if threshold_mode.startswith("Adaptive"):
     summary["icmp_flagged"] = int(((df_res["ICMP_Packets"] > 0) & (df_res["Verdict"] == "ANOMALY")).sum())
     summary["threshold_note"] = f"Adaptive {percentile} = {summary['threshold']} (Lab τ was {lab_threshold})"
 else:
+    # Linearly interpolate p96/p97 from saved p95 & p98 lab thresholds when needed
+    if percentile in ("p96", "p97"):
+        fb = bundle.get("final_bundle")
+        if model_name == "final_stacked_nids" and fb is not None:
+            t95 = float(fb["final_thresholds"].get("p95", lab_threshold))
+            t98 = float(fb["final_thresholds"].get("p98", lab_threshold))
+        else:
+            th_map = bundle.get("s1_thresholds", {}).get(model_name, {})
+            t95 = float(th_map.get("p95", {}).get("threshold", lab_threshold))
+            t98 = float(th_map.get("p98", {}).get("threshold", lab_threshold))
+        alpha = (int(percentile[1:]) - 95) / 3.0
+        active_tau = t95 + alpha * (t98 - t95)
+        df_res["Threshold"] = round(active_tau, 4)
+        df_res["Verdict"] = np.where(df_res["Anomaly_Score"] > active_tau, "ANOMALY", "NORMAL")
+        summary["threshold"] = round(active_tau, 4)
+        summary["normal_count"] = int((df_res["Verdict"] == "NORMAL").sum())
+        summary["anomaly_count"] = int((df_res["Verdict"] == "ANOMALY").sum())
+        summary["anomaly_rate_pct"] = round(float((df_res["Verdict"] == "ANOMALY").mean() * 100.0), 2)
+        summary["icmp_flagged"] = int(((df_res["ICMP_Packets"] > 0) & (df_res["Verdict"] == "ANOMALY")).sum())
     summary["threshold_note"] = f"Lab {percentile} = {summary['threshold']}"
 
 st.success(
