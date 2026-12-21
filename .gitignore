@@ -1,7 +1,10 @@
 # Data & large artifacts (never commit raw or processed datasets)
 /data/
+/data/Live/
 /artifacts/
 *.parquet
+*.pcap
+*.pcapng
 *.csv
 *.zip
 *.pkl
