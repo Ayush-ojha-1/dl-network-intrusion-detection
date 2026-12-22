@@ -9,6 +9,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 
 from src.inference.cicids_pcap import load_cicids_inference_bundle, score_cicids_pcap
 
@@ -262,6 +269,105 @@ with c_right:
     fig_p.tight_layout()
     st.pyplot(fig_p)
     plt.close(fig_p)
+
+# Live Ground-Truth Evaluation Section
+st.subheader("🎯 Live Capture Evaluation (Accuracy, Precision, Recall & F1)")
+st.caption(
+    "Raw Wireshark `.pcap`/`.pcapng` files do not contain built-in ground-truth labels. "
+    "Mark which flows represent your **actual injected test burst/attack** below to compute exact live metrics."
+)
+
+gt_mode = st.radio(
+    "Ground-Truth Source",
+    options=["Define Test Burst Rule (Interactive)", "Upload Labels CSV (Window,True_Label)"],
+    horizontal=True,
+)
+
+y_true: np.ndarray | None = None
+y_pred = (df_res["Verdict"] == "ANOMALY").to_numpy(dtype=np.int64)
+
+if gt_mode == "Define Test Burst Rule (Interactive)":
+    g1, g2, g3 = st.columns(3)
+    with g1:
+        gt_protos = st.multiselect(
+            "Attack Protocol(s)",
+            options=sorted(df_res["Protocol"].unique().tolist()),
+            default=[p for p in ["ICMP"] if p in set(df_res["Protocol"])],
+        )
+    with g2:
+        gt_ip = st.text_input(
+            "Target IP filter (optional)",
+            value="",
+            placeholder="e.g. 172.27.22.134",
+            help="Leave blank to match any IP, or enter the IP you ran your test burst against.",
+        )
+    with g3:
+        gt_min_rate = st.number_input(
+            "Min Rate (pps) for attack",
+            min_value=0.0,
+            value=0.0,
+            step=10.0,
+            help="Set > 0 (e.g. 500) to label only high-rate bursts as ground-truth attacks.",
+        )
+
+    mask_proto = df_res["Protocol"].isin(gt_protos) if gt_protos else pd.Series(False, index=df_res.index)
+    mask_ip = df_res["Top_Flow"].str.contains(gt_ip.strip(), regex=False) if gt_ip.strip() else pd.Series(True, index=df_res.index)
+    mask_rate = df_res["Rate_pps"] >= gt_min_rate if gt_min_rate > 0 else pd.Series(True, index=df_res.index)
+    if gt_protos or gt_ip.strip() or gt_min_rate > 0:
+        gt_mask = (mask_proto if gt_protos else pd.Series(True, index=df_res.index)) & mask_ip & mask_rate
+        y_true = gt_mask.to_numpy(dtype=np.int64)
+else:
+    gt_file = st.file_uploader("Upload Ground-Truth CSV (`Window,True_Label` with 0=Normal, 1=Attack)", type=["csv"])
+    if gt_file is not None:
+        gt_df = pd.read_csv(gt_file)
+        if {"Window", "True_Label"}.issubset(gt_df.columns):
+            merged = df_res[["Window"]].merge(gt_df[["Window", "True_Label"]], on="Window", how="left")
+            if merged["True_Label"].isna().any():
+                st.warning("Some windows were missing from the CSV; defaulting missing labels to `0` (Normal).")
+            y_true = merged["True_Label"].fillna(0).astype(np.int64).to_numpy()
+        else:
+            st.error("CSV must contain columns `Window` and `True_Label` (0 or 1).")
+
+if y_true is not None:
+    acc = accuracy_score(y_true, y_pred)
+    prec = precision_score(y_true, y_pred, zero_division=0)
+    rec = recall_score(y_true, y_pred, zero_division=0)
+    f1 = f1_score(y_true, y_pred, zero_division=0)
+    mf1 = f1_score(y_true, y_pred, average="macro", zero_division=0)
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+
+    m1, m2, m3, m4, m5 = st.columns(5)
+    m1.metric("Accuracy", f"{acc * 100:.2f}%")
+    m2.metric("Precision", f"{prec * 100:.2f}%")
+    m3.metric("Recall", f"{rec * 100:.2f}%")
+    m4.metric("F1-Score (Attack)", f"{f1 * 100:.2f}%")
+    m5.metric("Macro-F1", f"{mf1 * 100:.2f}%")
+
+    cm_left, cm_right = st.columns([1.1, 1.9])
+    with cm_left:
+        st.caption(f"Ground-Truth Flows: **{int((y_true == 1).sum())} Attack** | **{int((y_true == 0).sum())} Normal**")
+        fig_cm, ax_cm = plt.subplots(figsize=(4.0, 2.9))
+        cm = np.array([[tn, fp], [fn, tp]])
+        ax_cm.imshow(cm, cmap="Blues")
+        for (i, j), val in np.ndenumerate(cm):
+            ax_cm.text(j, i, f"{val}", ha="center", va="center", color="white" if val > cm.max() * 0.5 else "#1B365D", fontsize=12, fontweight="bold")
+        ax_cm.set_xticks([0, 1])
+        ax_cm.set_yticks([0, 1])
+        ax_cm.set_xticklabels(["Pred Normal", "Pred Attack"])
+        ax_cm.set_yticklabels(["True Normal", "True Attack"])
+        ax_cm.set_title("Confusion Matrix", fontsize=10.5, fontweight="bold")
+        fig_cm.tight_layout()
+        st.pyplot(fig_cm)
+        plt.close(fig_cm)
+    with cm_right:
+        st.markdown(
+            f"- **True Positives (TP):** `{tp}` — real attacks correctly flagged\n"
+            f"- **False Positives (FP):** `{fp}` — normal flows mistakenly flagged\n"
+            f"- **True Negatives (TN):** `{tn}` — normal flows correctly cleared\n"
+            f"- **False Negatives (FN):** `{fn}` — real attacks missed"
+        )
+else:
+    st.info("Select at least one attack rule above (or upload a labels CSV) to compute Accuracy, Precision, Recall, and F1.")
 
 # Table
 st.subheader("🔍 Inspected Traffic Windows")
