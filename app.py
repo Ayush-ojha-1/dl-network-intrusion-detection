@@ -195,16 +195,25 @@ st.success(
     f"Active threshold: **{summary['threshold_note']}**."
 )
 
+# Identify high-rate UDP flood/burst flows (excludes tiny 3-4 pkt SSDP/broadcast chatter)
+is_udp_burst = (df_res["Protocol"] == "UDP") & ((df_res["Packets"] >= 100) | (df_res["Rate_pps"] >= 100))
+summary["udp_burst_windows"] = int(is_udp_burst.sum())
+summary["udp_burst_flagged"] = int((is_udp_burst & (df_res["Verdict"] == "ANOMALY")).sum())
+
 # KPI Row
-k1, k2, k3, k4, k5, k6 = st.columns(6)
+k1, k2, k3, k4, k5, k6, k7 = st.columns(7)
 k1.metric("Packets Scanned", f"{summary['total_packets_parsed']:,}")
 k2.metric("Windows", f"{summary['total_windows']:,}")
 k3.metric("Normal", f"{summary['normal_count']:,}")
-k4.metric("Flagged Anomalies", f"{summary['anomaly_count']:,}")
+k4.metric("Flagged", f"{summary['anomaly_count']:,}")
 k5.metric("Anomaly Rate", f"{summary['anomaly_rate_pct']:.1f}%")
 k6.metric(
-    "ICMP Windows Flagged",
+    "ICMP Flagged",
     f"{summary['icmp_flagged']} / {summary['icmp_windows']}",
+)
+k7.metric(
+    "UDP Burst Flagged",
+    f"{summary['udp_burst_flagged']} / {summary['udp_burst_windows']}",
 )
 
 # Chart 1: Timeline
@@ -213,10 +222,11 @@ fig_t, ax_t = plt.subplots(figsize=(13, 3.8))
 normal_df = df_res[df_res["Verdict"] == "NORMAL"]
 anom_df = df_res[df_res["Verdict"] == "ANOMALY"]
 icmp_df = df_res[df_res["ICMP_Packets"] > 0]
+udp_burst_df = df_res[is_udp_burst]
 
 ax_t.plot(df_res["Window"], df_res["Anomaly_Score"], color="#CBD2D9", linewidth=0.8, alpha=0.7, zorder=1)
 ax_t.scatter(normal_df["Window"], normal_df["Anomaly_Score"], c="#2A9D8F", s=10, alpha=0.65, label="NORMAL", zorder=2)
-ax_t.scatter(anom_df["Window"], anom_df["Anomaly_Score"], c="#E76F51", s=16, alpha=0.85, label="ANOMALY", zorder=3)
+ax_t.scatter(anom_df["Window"], anom_df["Anomaly_Score"], c="#E76F51", s=18, alpha=0.9, label="ANOMALY", zorder=3)
 if not icmp_df.empty:
     ax_t.scatter(
         icmp_df["Window"],
@@ -224,10 +234,22 @@ if not icmp_df.empty:
         marker="*",
         c="#F4A261",
         edgecolor="#1B365D",
-        linewidth=0.5,
-        s=90,
-        label="Contains ICMP (Ping Burst)",
+        linewidth=0.6,
+        s=120,
+        label="ICMP (Ping Burst)",
         zorder=4,
+    )
+if not udp_burst_df.empty:
+    ax_t.scatter(
+        udp_burst_df["Window"],
+        udp_burst_df["Anomaly_Score"],
+        marker="D",
+        c="#9B5DE5",
+        edgecolor="#1B365D",
+        linewidth=0.6,
+        s=65,
+        label="UDP Burst (Flood)",
+        zorder=5,
     )
 ax_t.axhline(summary["threshold"], color="#1B365D", linestyle="--", linewidth=1.8, label=f"Threshold τ ({percentile}) = {summary['threshold']}")
 y_min = float(min(df_res["Anomaly_Score"].min(), summary["threshold"]))
@@ -236,7 +258,7 @@ y_span = max(y_max - y_min, 1e-3)
 ax_t.set_ylim(y_min - 0.08 * y_span, y_max + 0.14 * y_span)
 ax_t.set_xlabel("Traffic Window Index")
 ax_t.set_ylabel("Anomaly Score")
-ax_t.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=4, fontsize=8.5, frameon=True)
+ax_t.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=5, fontsize=8.5, frameon=True)
 ax_t.grid(alpha=0.3)
 fig_t.tight_layout(rect=[0, 0, 1, 0.94])
 st.pyplot(fig_t)
@@ -279,14 +301,20 @@ st.caption(
 
 gt_mode = st.radio(
     "Ground-Truth Source",
-    options=["Define Test Burst Rule (Interactive)", "Upload Labels CSV (Window,True_Label)"],
+    options=[
+        "Auto-Label ICMP + UDP Bursts (Demo)",
+        "Define Custom Test Rule",
+        "Upload Labels CSV (Window,True_Label)",
+    ],
     horizontal=True,
 )
 
 y_true: np.ndarray | None = None
 y_pred = (df_res["Verdict"] == "ANOMALY").to_numpy(dtype=np.int64)
 
-if gt_mode == "Define Test Burst Rule (Interactive)":
+if gt_mode == "Auto-Label ICMP + UDP Bursts (Demo)":
+    y_true = ((df_res["ICMP_Packets"] > 0) | is_udp_burst).to_numpy(dtype=np.int64)
+elif gt_mode == "Define Custom Test Rule":
     g1, g2, g3 = st.columns(3)
     with g1:
         gt_protos = st.multiselect(
@@ -371,12 +399,14 @@ else:
 
 # Table
 st.subheader("🔍 Inspected Traffic Windows")
-f1, f2, f3 = st.columns([1, 1, 2])
+f1, f2, f3, f4 = st.columns([1, 1, 1, 1.5])
 with f1:
     only_anom = st.checkbox("Show Anomalies Only", value=False)
 with f2:
-    only_icmp = st.checkbox("Show ICMP Windows Only", value=False)
+    only_icmp = st.checkbox("Show ICMP Only", value=False)
 with f3:
+    only_udp_burst = st.checkbox("Show UDP Bursts Only", value=False)
+with f4:
     st.download_button(
         "⬇️ Download Full Alert Report (CSV)",
         data=df_res.to_csv(index=False).encode("utf-8"),
@@ -389,6 +419,8 @@ if only_anom:
     view_df = view_df[view_df["Verdict"] == "ANOMALY"]
 if only_icmp:
     view_df = view_df[view_df["ICMP_Packets"] > 0]
+if only_udp_burst:
+    view_df = view_df[is_udp_burst]
 view_df = view_df.sort_values("Anomaly_Score", ascending=False)
 
 st.dataframe(view_df.head(300), use_container_width=True, hide_index=True)
